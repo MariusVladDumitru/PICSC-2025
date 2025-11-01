@@ -1,0 +1,4 @@
+# Requirements
+- conda
+- python
+- scapy
