@@ -1,2 +1,8 @@
 # Ignore .idea folder
 .idea
+
+# Ignore dataset-archive. TOO BIG.
+dataset-archive
+
+# Ignore dataset folder for now.
+dataset
