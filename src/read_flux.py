@@ -3,9 +3,10 @@ import pandas as pd
 from collections import defaultdict
 import numpy as np
 
-def extract_flow_features(pcap_file):
+def extract_flow_features(file):
     """
-    Extrage trăsături de flux dintr-un fișier PCAP și le salvează într-un CSV.
+    Extracts flow features from file.
+    @param file: the pcap
     """
     print(f"[*] Procesare fișier PCAP: {pcap_file}")
     

@@ -26,7 +26,8 @@ pip install pytest pytest-mock
 
 # Python packages used
 ## From Python Standard Library (preinstalled with python):
-- List here all used packages that come from python standard library
+- gc
+- os
 
 ## Packages installed with conda:
 - python

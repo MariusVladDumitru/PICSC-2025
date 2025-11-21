@@ -7,3 +7,6 @@ dataset-unarchived
 
 # Ignore dataset folder for now.
 dataset
+
+# __pycache__
+src/__pycache__
