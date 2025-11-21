@@ -26,7 +26,6 @@ pip install pytest pytest-mock
 
 # Python packages used
 ## From Python Standard Library (preinstalled with python):
-- gc
 - os
 
 ## Packages installed with conda:
@@ -36,3 +35,4 @@ pip install pytest pytest-mock
 ## Packages installed with pip:
 - pytest
 - pytest-mock
+- icecream (for debugging)

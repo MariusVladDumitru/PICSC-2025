@@ -1,8 +1,8 @@
-from gc import collect
 from os import listdir, remove
 from os.path import exists
 
 from read_packets import read_packets
+from extract_features import extract_flows
 
 def create_csv(dataset_type):
     """
@@ -34,16 +34,16 @@ def create_csv(dataset_type):
         remove(dataset + csv_file)
     for file in listdir(dataset):
         print(f'Extracting features from file {file}\n')
-        # all packets extracted from file
-        packets = read_packets(dataset + file)
+        # Extracting network flows just for a single pcap file.
+        # Because, if you want to extract network flows for all pcap files in one go.
+        # Error occur when calculating the packets interarrival time between the last packet of a pcap file and the first packet of the next pcap file.
+        # This is because of the way packet interarrival time is calculated.
+        # Two separate pcap's files means two separate moments of capture with (maybe) different conditions.
+        # I want to calculate the network flux from just one moment of capture.
+        file_flows = extract_flows(read_packets(dataset + file)) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
+        #extract_features(file_flows.get_flows(), csv_file)
+        file_flows.reset_flows()
         print('\n')
-        for packet in packets:
-            # extract the features from each packet and save them inside a csv
-            pass
-
-        # do some garbage collection
-        del packets
-        collect() # gc.collect() -> execute the garbage collector collect()
 
 # execute this only if main is run directly (not imported)
 if __name__ == "__main__":
