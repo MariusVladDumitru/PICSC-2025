@@ -2,7 +2,7 @@ from gc import collect
 from os import listdir, remove
 from os.path import exists
 
-from read_pcap import read_packets
+from read_packets import read_packets
 
 def create_csv(dataset_type):
     """
@@ -34,6 +34,7 @@ def create_csv(dataset_type):
         remove(dataset + csv_file)
     for file in listdir(dataset):
         print(f'Extracting features from file {file}\n')
+        # all packets extracted from file
         packets = read_packets(dataset + file)
         print('\n')
         for packet in packets:

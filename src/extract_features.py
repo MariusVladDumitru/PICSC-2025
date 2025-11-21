@@ -3,6 +3,39 @@ import pandas as pd
 from collections import defaultdict
 import numpy as np
 
+class extract_flows():
+    flows = defaultdict(lambda: {
+        'packets': 0,
+        'bytes': 0,
+        'start_time': None,
+        'end_time': None,
+        'packet_sizes': [],
+        'inter_arrival_times': []
+    })
+
+    @classmethod
+    def reset_flows(cls):
+        cls.flows = defaultdict(lambda: {
+        'packets': 0,
+        'bytes': 0,
+        'start_time': None,
+        'end_time': None,
+        'packet_sizes': [],
+        'inter_arrival_times': []
+    })
+
+    @classmethod
+    def get_flows(cls):
+        return cls.flows
+
+    def __init__(self, packet):
+        pass
+    def __extract_flows(self):
+        pass
+
+class extract_features():
+    pass
+
 def extract_flow_features(file):
     """
     Extracts flow features from file.
@@ -24,6 +57,7 @@ def extract_flow_features(file):
     # Citim pachetele din fișierul PCAP
     packets = scapy.rdpcap(pcap_file)
 
+    # procesari pentru un singur packet
     for packet in packets:
         # Verificăm dacă pachetul are stratul IP și TCP/UDP
         if packet.haslayer(scapy.IP) and (packet.haslayer(scapy.TCP) or packet.haslayer(scapy.UDP)):
@@ -41,6 +75,9 @@ def extract_flow_features(file):
                 dst_port = packet[scapy.UDP].dport
             else:
                 continue
+
+           # ----- pana aici am implementat in read_packets.py
+
 
             # Creăm o cheie canonică pentru flux (sursă/destinație sunt interschimbabile)
             # Asta asigură că pachetele de la A->B și B->A ajung în același flux
@@ -66,10 +103,12 @@ def extract_flow_features(file):
             flow['packets'] += 1
             flow['bytes'] += packet_size
             flow['packet_sizes'].append(packet_size)
-
+    # sfarsit procesari pentru unsingur packet
     print(f"[*] Am identificat {len(flows)} fluxuri unice.")
 
     # Procesăm fluxurile pentru a calcula trăsăturile finale
+    # Fluxurile de date sunt asociate pachetelor DINTR-UN SINGUR FISIER PCAP/PCAPNG.
+    # SA NU AMESTECI FLUXURILE DE DATE DIN FISIERE PCAP DIFERITE.
     feature_list = []
     for key, data in flows.items():
         # Extragem cheia pentru a o adăuga în CSV
