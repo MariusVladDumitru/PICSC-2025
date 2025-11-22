@@ -31,6 +31,7 @@ pip install pytest pytest-mock
 ## Packages installed with conda:
 - python
 - scapy
+- pandas
 
 ## Packages installed with pip:
 - pytest

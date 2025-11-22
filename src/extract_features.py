@@ -1,5 +1,5 @@
 import scapy.all as scapy
-#import pandas as pd
+import pandas as pd
 from collections import defaultdict
 #import numpy as np
 
@@ -94,7 +94,56 @@ class extract_flows():
         print(f"[*] {len(extract_flows.flows)} unique network fluxed identified.")
 
 class extract_features():
-    pass
+    def __init__(self, flows, csv_file):
+        self.__flows = flows
+        self.__csv_file = csv_file
+        self.__features_list = []
+        for key, data in flows.items():
+            self.__reset_features()
+            self.__extract_flow_ip_port_proto(key)
+            self.__extract_flow_duration(data)
+            self.__write_to_csv()
+
+    def __reset_features(self):
+        self.__features = {
+            'src_ip': '',
+            'src_port': 0,
+            'dst_ip': '',
+            'dst_port': 0,
+            'protocol': '',
+            'flow_duration_sec': 0,
+            'total_packets': 0,
+            'total_bytes': 0,
+            'avg_pkt_size': 0,
+            'std_pkt_size': 0,
+            'min_pkt_size': 0,
+            'max_pkt_size': 0,
+            'avg_inter_arrival_time': 0.0,
+            'std_inter_arrival_time': 0.0,
+            'min_inter_arrival_time': 0.0,
+            'max_inter_arrival_time': 0.0
+       }
+
+    def __write_to_csv(self):
+        df = pd.DataFrame(self.__features_list)
+        output_csv = "youtube_flow_features.csv"
+        # csv file has no header
+        df.to_csv(self.__csv_file, mode='a', header=False, index=False)
+        print(f"[*] Features where successfully saved in file: {self.__csv_file}")
+
+    def __extract_flow_ip_port_proto(self, key):
+        (source, destination, protocol) = key
+        (src_ip, src_port) = source
+        (dst_ip, dst_port) = destination
+        self.__features['src_ip'] = src_ip # source[0]
+        self.__features['src_port'] = src_port # source[1]
+        self.__features['dst_ip'] = dst_ip # destination[0]
+        self.__features['dst_port'] = dst_port # destination[1]
+        self.__features['protocol'] = protocol # flow protocol
+
+    def __extract_flow_duration(self, data):
+        self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['packets'] > 1 else 0
+
 
 # def extract_flow_features(file):
 #     """
