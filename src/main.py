@@ -44,7 +44,6 @@ def create_csv(dataset_type):
         file_flows = extract_flows(read_packets(dataset + file)) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
         ic(file_flows.get_flows())
         #extract_features(file_flows.get_flows(), csv_file)
-        file_flows.reset_flows()
         print('\n')
 
 # execute this only if main is run directly (not imported)

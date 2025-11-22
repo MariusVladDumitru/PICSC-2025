@@ -9,42 +9,6 @@ class extract_flows():
     packet_list is intended to be provided by read_packets.read_packets(file).
     NOTE: packet_list contains the packet data extracted from A SINGLE pcap/pcapng file
     """
-    flows = defaultdict(lambda: {
-        'packets': 0,
-        'bytes': 0,
-        'start_time': None,
-        'end_time': None,
-        'packet_sizes': [],
-        'inter_arrival_times': []
-    })
-
-    @classmethod
-    def reset_flows(cls):
-        """
-        Resets cls.flows to it's default value.
-        There is no need to call this function when creating a class object for the first time.
-        Use this function when you want to restore cls.flows value to default.
-
-        :param cls.flows: class attribute. Contains network flows extracted from a single pcap/pcapng file.
-        : return: Does not have a return type
-        """
-        cls.flows = defaultdict(lambda: {
-        'packets': 0,
-        'bytes': 0,
-        'start_time': None,
-        'end_time': None,
-        'packet_sizes': [],
-        'inter_arrival_times': []
-    })
-
-    @classmethod
-    def get_flows(cls):
-        """
-        Returns the network flows extracted from a single pcap/pcapng file.
-        :param cls: the class itself
-        :return cls.flows: class attribute. Contains network flows extracted from a single pcap/pcapng file.
-        """
-        return cls.flows
 
     def __init__(self, packet_list):
         """
@@ -62,7 +26,34 @@ class extract_flows():
         self.__packet_list = packet_list
         self.__extract_flows()
 
+    def __reset_flows(self):
+        """
+        Resets cls.flows to it's default value.
+        There is no need to call this function when creating a class object for the first time.
+        Use this function when you want to restore cls.flows value to default.
+
+        :param cls.flows: class attribute. Contains network flows extracted from a single pcap/pcapng file.
+        : return: Does not have a return type
+        """
+        self.__flows = defaultdict(lambda: {
+        'packets': 0,
+        'bytes': 0,
+        'start_time': None,
+        'end_time': None,
+        'packet_sizes': [],
+        'inter_arrival_times': []
+    })
+
+    def get_flows(self):
+        """
+        Returns the network flows extracted from a single pcap/pcapng file.
+        :param cls: the class itself
+        :return cls.flows: class attribute. Contains network flows extracted from a single pcap/pcapng file.
+        """
+        return self.__flows
+
     def __extract_flows(self):
+        self.__reset_flows()
         for packet in self.__packet_list:
             # Creăm o cheie canonică pentru flux (sursă/destinație sunt interschimbabile)
             # Asta asigură că pachetele de la A->B și B->A ajung în același flux
@@ -77,7 +68,7 @@ class extract_flows():
             packet_size = len(packet[0])
 
             # Actualizăm trăsăturile pentru acest flux
-            flow = extract_flows.flows[flow_key]
+            flow = self.__flows[flow_key]
 
             if flow['start_time'] is None:
                 flow['start_time'] = timestamp
@@ -91,7 +82,7 @@ class extract_flows():
             flow['packets'] += 1
             flow['bytes'] += packet_size
             flow['packet_sizes'].append(packet_size)
-        print(f"[*] {len(extract_flows.flows)} unique network fluxed identified.")
+        print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
 class extract_features():
     def __init__(self, flows, csv_file):
