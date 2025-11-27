@@ -26,6 +26,7 @@ class extract_flows():
         NOTE: packet_list contains the packet data extracted from A SINGLE pcap/pcapng file
         :return : Does not have a return type
         """
+
         self.__packet_list = packet_list
         self.__extract_flows()
 
@@ -37,6 +38,7 @@ class extract_flows():
         :param self.flows: Contains network flows extracted from a single pcap/pcapng file.
         : return: Does not have a return type
         """
+
         self.__flows = defaultdict(lambda: {
         'packets': 0,
         'bytes': 0,
@@ -53,9 +55,15 @@ class extract_flows():
         :param : no input parameters.
         :return self.flows: Contains network flows extracted from a single pcap/pcapng file.
         """
+        
         return self.__flows
 
     def __extract_flows(self):
+        """
+        Performs the network flows extraction.
+        All network flows from a single pcap/pcapng file are in self.__flows
+        """
+
         self.__reset_flows()
         for packet in self.__packet_list:
             # Creăm o cheie canonică pentru flux (sursă/destinație sunt interschimbabile)
@@ -97,10 +105,13 @@ class extract_features():
         :param flows: Network flows extracted from a single pcap/pcapng file(a single moment of capture).
         :param csv_file: path and name of the csv file where the features will be written.
         """
+
         self.__flows = flows
         self.__csv_file = csv_file
 
-        # unpack self.__flows and extract fetures
+        # unpack self.__flows and extract features.
+        # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
+        # each data instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
         for key, data in flows.items():
             # reset the features for a single PCAP/PCAPNG file to their default values
             self.__reset_features()
@@ -108,23 +119,32 @@ class extract_features():
             # Extract flow ip, port, protocol
             self.__extract_flow_ip_port_proto(key)
 
-            # Extract flow direction
+            # Extract flow duratioj
             self.__extract_flow_duration(data)
 
-            # extract total packets and total bytes.
+            # extract flow total packets 
             self.__features['total_packets'] = data['packets']
+
+            # extract flow total bytes
             self.__features['total_bytes'] =  data['bytes']
 
             # Extract flow packet statistics
             self.__extract_flow_packet_statistics(data)
 
-            # Extract flow iat
+            # Extract flow interarrival time statistics
             self.__extract_flow_iat(data)
 
-            # Write features, for a single PCAP/PCAPNG file to csv.
+            # Write model features to csv (for a single network flow) 
+            # One data instance(one line) in the csv represents features extracted from a single network flow.
             self.__write_to_csv()
 
     def __reset_features(self):
+        """
+        Sets the internal variable self.__features default values.
+        self.features holds the model features for one flow.
+        self.features reprezents a data instance, a line in csv_file.
+        """
+
         self.__features = {
             'src_ip': '',
             'src_port': 0,
@@ -145,6 +165,12 @@ class extract_features():
        }
 
     def __write_to_csv(self):
+        """
+        Writes data to self.__csv_file.
+        If self.__csv_file does not exist then it will create it and add csv header.
+        If self.__csv_file exists then it will append data to it.
+        """
+
         df = pd.DataFrame([self.__features])
         if not exists(self.__csv_file):
             df.to_csv(self.__csv_file, index=False)
@@ -154,6 +180,18 @@ class extract_features():
         print(f"[*] Features where successfully saved in file: {self.__csv_file}")
 
     def __extract_flow_ip_port_proto(self, key):
+        """
+        Extract the following model features from network flow(only one flow):
+            - source ip
+            - source port
+            - destination ip
+            - destination port
+            - flow protocol
+
+        :param : key -> key of self.__flows dictionary
+        :return: does not have
+        """
+
         (source, destination, protocol) = key
         (src_ip, src_port) = source
         (dst_ip, dst_port) = destination
@@ -164,9 +202,26 @@ class extract_features():
         self.__features['protocol'] = protocol # flow protocol
 
     def __extract_flow_duration(self, data):
+        """
+        Extract the following model features from network flow(only one flow):
+            - flow duration (in seconds)
+
+        :param data: value for self.__flows dictionary.
+        """
+
         self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['packets'] > 1 else 0
 
     def __extract_flow_packet_statistics(self, data):
+        """
+        Extract the following model features from network flow(only one flow):
+            - average packet size
+            - standard packet size
+            - minimum packet size
+            - maximum packet size
+
+        :param data: value for self.__flows dictionary.
+        """
+
         # Calculăm statisticile pentru dimensiunea pachetelor
         avg_pkt_size = np.mean(data['packet_sizes']) if data['packet_sizes'] else 0
         std_pkt_size = np.std(data['packet_sizes']) if len(data['packet_sizes']) > 1 else 0
@@ -179,6 +234,16 @@ class extract_features():
         self.__features['max_pkt_size'] = max_pkt_size
 
     def __extract_flow_iat(self, data):
+        """
+        Extract the following model features from network flow(only one flow):
+            - average packet interarrival time
+            - standard packet interarrival time
+            - minimum packet interarrival time
+            - maximum packet interarrival time
+
+        :param data: value for self.__flows dictionary.
+        """
+
         # Calculăm statisticile pentru timpii dintre pachete (IAT)
         avg_iat = np.mean(data['inter_arrival_times']) if data['inter_arrival_times'] else 0
         std_iat = np.std(data['inter_arrival_times']) if len(data['inter_arrival_times']) > 1 else 0
@@ -189,127 +254,3 @@ class extract_features():
         self.__features['std_inter_arrival_time'] = std_iat
         self.__features['min_inter_arrival_time'] = min_iat
         self.__features['max_inter_arrival_time'] = max_iat
-
-# def extract_flow_features(file):
-#     """
-#     Extracts flow features from file.
-#     @param file: the pcap
-#     """
-#     print(f"[*] Procesare fișier PCAP: {pcap_file}")
-#
-#     # Folosim un defaultdict pentru a stoca informațiile despre fluxuri
-#     # Cheia va fi 5-tuple-ul, iar valoarea va fi un dicționar cu trăsăturile
-#     flows = defaultdict(lambda: {
-#         'packets': 0,
-#         'bytes': 0,
-#         'start_time': None,
-#         'end_time': None,
-#         'packet_sizes': [],
-#         'inter_arrival_times': []
-#     })
-#
-#     # Citim pachetele din fișierul PCAP
-#     packets = scapy.rdpcap(pcap_file)
-#
-#     # procesari pentru un singur packet
-#     for packet in packets:
-#         # Verificăm dacă pachetul are stratul IP și TCP/UDP
-#         if packet.haslayer(scapy.IP) and (packet.haslayer(scapy.TCP) or packet.haslayer(scapy.UDP)):
-#
-#             # Extragem informațiile de bază
-#             src_ip = packet[scapy.IP].src
-#             dst_ip = packet[scapy.IP].dst
-#             proto = packet[scapy.IP].proto
-#
-#             if proto == 6: # TCP
-#                 src_port = packet[scapy.TCP].sport
-#                 dst_port = packet[scapy.TCP].dport
-#             elif proto == 17: # UDP
-#                 src_port = packet[scapy.UDP].sport
-#                 dst_port = packet[scapy.UDP].dport
-#             else:
-#                 continue
-#
-#            # ----- pana aici am implementat in read_packets.py
-#
-#
-#             # Creăm o cheie canonică pentru flux (sursă/destinație sunt interschimbabile)
-#             # Asta asigură că pachetele de la A->B și B->A ajung în același flux
-#             flow_key_part1 = tuple(sorted(((src_ip, src_port), (dst_ip, dst_port))))
-#             flow_key = flow_key_part1 + (proto,)
-#
-#             # Timestamp-ul pachetului
-#             timestamp = float(packet.time)
-#             packet_size = len(packet)
-#
-#             # Actualizăm trăsăturile pentru acest flux
-#             flow = flows[flow_key]
-#
-#             if flow['start_time'] is None:
-#                 flow['start_time'] = timestamp
-#
-#             # Calculăm timpul dintre pachete (inter-arrival time)
-#             if flow['end_time'] is not None:
-#                 inter_arrival_time = timestamp - flow['end_time']
-#                 flow['inter_arrival_times'].append(inter_arrival_time)
-#
-#             flow['end_time'] = timestamp
-#             flow['packets'] += 1
-#             flow['bytes'] += packet_size
-#             flow['packet_sizes'].append(packet_size)
-#     # sfarsit procesari pentru unsingur packet
-#     print(f"[*] Am identificat {len(flows)} fluxuri unice.")
-#
-#     # Procesăm fluxurile pentru a calcula trăsăturile finale
-#     # Fluxurile de date sunt asociate pachetelor DINTR-UN SINGUR FISIER PCAP/PCAPNG.
-#     # SA NU AMESTECI FLUXURILE DE DATE DIN FISIERE PCAP DIFERITE.
-#     feature_list = []
-#     for key, data in flows.items():
-#         # Extragem cheia pentru a o adăuga în CSV
-#         (ip_tuple1, ip_tuple2, proto) = key
-#         (ip1, port1) = ip_tuple1
-#         (ip2, port2) = ip_tuple2
-#
-#         # Calculăm durata fluxului
-#         duration = data['end_time'] - data['start_time'] if data['packets'] > 1 else 0
-#
-#         # Calculăm statisticile pentru dimensiunea pachetelor
-#         avg_pkt_size = np.mean(data['packet_sizes']) if data['packet_sizes'] else 0
-#         std_pkt_size = np.std(data['packet_sizes']) if len(data['packet_sizes']) > 1 else 0
-#         min_pkt_size = np.min(data['packet_sizes']) if data['packet_sizes'] else 0
-#         max_pkt_size = np.max(data['packet_sizes']) if data['packet_sizes'] else 0
-#
-#         # Calculăm statisticile pentru timpii dintre pachete (IAT)
-#         avg_iat = np.mean(data['inter_arrival_times']) if data['inter_arrival_times'] else 0
-#         std_iat = np.std(data['inter_arrival_times']) if len(data['inter_arrival_times']) > 1 else 0
-#         min_iat = np.min(data['inter_arrival_times']) if data['inter_arrival_times'] else 0
-#         max_iat = np.max(data['inter_arrival_times']) if data['inter_arrival_times'] else 0
-#
-#         feature_list.append({
-#             'src_ip': ip1,
-#             'src_port': port1,
-#             'dst_ip': ip2,
-#             'dst_port': port2,
-#             'protocol': proto,
-#             'flow_duration_sec': duration,
-#             'total_packets': data['packets'],
-#             'total_bytes': data['bytes'],
-#             'avg_pkt_size': avg_pkt_size,
-#             'std_pkt_size': std_pkt_size,
-#             'min_pkt_size': min_pkt_size,
-#             'max_pkt_size': max_pkt_size,
-#             'avg_inter_arrival_time': avg_iat,
-#             'std_inter_arrival_time': std_iat,
-#             'min_inter_arrival_time': min_iat,
-#             'max_inter_arrival_time': max_iat
-#         })
-#
-#     # Creăm un DataFrame pandas și îl salvăm ca CSV
-#     df = pd.DataFrame(feature_list)
-#     output_csv = "youtube_flow_features.csv"
-#     df.to_csv(output_csv, index=False)
-#     print(f"[*] Trăsăturile au fost salvate cu succes în fișierul: {output_csv}")
-
-# --- Execuția scriptului ---
-if __name__ == "__main__":
-    pass
