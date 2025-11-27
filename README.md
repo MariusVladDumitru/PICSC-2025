@@ -32,6 +32,7 @@ pip install pytest pytest-mock
 - python
 - scapy
 - pandas
+- numpy
 
 ## Packages installed with pip:
 - pytest

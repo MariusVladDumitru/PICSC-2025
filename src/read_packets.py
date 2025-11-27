@@ -12,6 +12,7 @@ def read_packets(file):
             2nd member -> tuple of (source_ip, source_port) for packet
             3rd member -> tuple of (destination_ip, destination_port) for packet
             4th member -> protocol for packet
+            packet_list = [packet_data, (source_ip, source_port), (destination_ip, destination_port), protocol]
     """
     if not exists(file):
         raise FileNotFoundError(f'File not found {file}')
