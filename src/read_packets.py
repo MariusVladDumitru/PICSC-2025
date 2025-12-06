@@ -26,20 +26,27 @@ def read_packets(file):
             # Packet Source IP, Destination IP, Protocol
             # source ip
             src_ip = packet[IP].src
+
             # destination ip
             dst_ip = packet[IP].dst
-            # protocol
-            proto = packet[IP].proto
 
-            # source and destination ports
-            if proto == 6: # TCP
-                src_port = packet[TCP].sport
-                dst_port = packet[TCP].dport
-            elif proto == 17: # UDP
-                src_port = packet[UDP].sport
-                dst_port = packet[UDP].dport
-            else:
-                continue
+            # protocol
+            # 6 is TCP
+            if packet[IP].proto == 6:
+                proto = 'TCP'
+            # 17 is UDP
+            elif packet[IP].proto == 17:
+                proto = 'UDP'
+
+            # source port
+            # 6 is TCP
+            # 17 is UDP
+            src_port = packet.sport
+
+            # destination port
+            # 6 is TCP
+            # 17 is UDP
+            dst_port = packet.dport
 
             print(f"Packet {i+1}: src: {src_ip}:{src_port} -> dst: {dst_ip}:{dst_port} | Protocol: {proto}")
             packet_list.append((packet, (src_ip, src_port), (dst_ip, dst_port), proto))
