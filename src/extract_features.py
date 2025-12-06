@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 from os.path import exists
 from collections import defaultdict
+from scipy.stats import kurtosis, skew
 
 class extract_flows():
     """
@@ -41,8 +42,12 @@ class extract_flows():
 
         # Keys to this are: ((ip, port), (ip, port), protocol) where (ip, port) are source/destination
         self.__flows = defaultdict(lambda: {
-        'packet_count': 0,
-        'bytes': 0,
+        'total_packets': 0,
+        'total_bytes': 0,
+        'forward_packets': 0,
+        'forward_bytes': 0,
+        'reverse_packets': 0,
+        'reverse_bytes': 0,
         'start_time': None,
         'end_time': None,
         'packet_sizes': [],
@@ -72,40 +77,44 @@ class extract_flows():
 
             #             dest_ip       dest_port
             dst_tuple = (packet[2][0], packet[2][1])
-
-            # A flow is basically a comunication between A and B.
-            # This comunication is mapped by (source_ip, source_port, destination_ip, destination_port, protocol). where A, B = source/destination ip's.
-            # If packets are A->B that means one new separate flux.
-            # If packets are B-> A that means one new separate flux.
-            # This creates 2 new fluxed that keep track of direction.
-            # To keep things simple i want to create a new flux that knows that between A and B is a communication and does not care about direction information(A -> B / B -> A).
-            # By sorting the canonical key min -> max / max -> min (chose min-max) disregards the direction information from the packet.
+            # canonical key creating min_max
             if src_tuple < dst_tuple:
-                canonical_key = (src_tuple, dst_tuple)
+                endpoint_A = src_tuple
+                endpoint_B = dst_tuple
             else:
-                canonical_key = (dst_tuple, src_tuple)
-            flow_key = canonical_key + (packet[3],)
+                endpoint_A = dst_tuple
+                endpoint_B = src_tuple
+            canonical_key = (endpoint_A, endpoint_B)
+            flow_key = (canonical_key, packet[3])
 
-            # Packet Timestamp
+            # endpoint_A -> endpoint_B: direction forward
+            # endpoint_B -> endpoint_A: direction revered
+            if src_tuple == endpoint_A and dst_tuple == endpoint_B:
+                direction = 'forward'
+            elif src_tuple == endpoint_B and dst_tuple == endpoint_A:
+                direction = 'reversed'
+
             packet_timestamp = float(packet[0].time)
-            # Packet size
             packet_size = len(packet[0])
-
-            # Creating current flow, based on flow key
             current_flow = self.__flows[flow_key]
 
             if current_flow['start_time'] is None:
                 current_flow['start_time'] = packet_timestamp
 
-            # Calculating time between packets (inter-arrival time)
             if current_flow['end_time'] is not None:
                 inter_arrival_time = packet_timestamp - current_flow['end_time']
                 current_flow['inter_arrival_times'].append(inter_arrival_time)
 
             current_flow['end_time'] = packet_timestamp
-            current_flow['packet_count'] += 1
-            current_flow['bytes'] += packet_size
+            current_flow['total_packets'] += 1
+            current_flow['total_bytes'] += packet_size
             current_flow['packet_sizes'].append(packet_size)
+            if direction == 'forward':
+                current_flow['forward_packets'] += 1
+                current_flow['forward_bytes'] += packet_size
+            elif direction == 'reversed':
+                current_flow['reverse_packets'] += 1
+                current_flow['reverse_bytes'] += packet_size
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
 class extract_features():
@@ -136,10 +145,10 @@ class extract_features():
             self.__extract_flow_duration(data)
 
             # extract flow total packets
-            self.__features['total_packets'] = data['packet_count']
+            self.__features['total_packets'] = data['total_packets']
 
             # extract flow total bytes
-            self.__features['total_bytes'] =  data['bytes']
+            self.__features['total_bytes'] =  data['total_bytes']
 
             # Extract flow packet statistics
             self.__extract_flow_packet_statistics(data)
@@ -222,7 +231,7 @@ class extract_features():
         :param data: value for self.__flows dictionary.
         """
 
-        self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['packet_count'] > 1 else 0
+        self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['total_packets'] > 1 else 0
 
     def __extract_flow_packet_statistics(self, data):
         """
@@ -267,3 +276,21 @@ class extract_features():
         self.__features['std_inter_arrival_time'] = std_iat
         self.__features['min_inter_arrival_time'] = min_iat
         self.__features['max_inter_arrival_time'] = max_iat
+
+        def __extract_kurtosis(self, data):
+            """
+            De implementat
+            :param self:
+            :param data:
+            :return:
+            """
+            pass
+
+        def __extract_skew(self, data):
+            """
+            De implementat
+            :param self:
+            :param data:
+            :return:
+            """
+            pass
