@@ -66,33 +66,40 @@ class extract_flows():
 
         self.__reset_flows()
         for packet in self.__packet_list:
-            # Creăm o cheie canonică pentru flux (sursă/destinație sunt interschimbabile)
-            # Asta asigură că pachetele de la A->B și B->A ajung în același flux
-            # flow key
-            #                               source_ip     source_port     dest_ip       dest_port
-            flow_key_part1 = tuple(sorted(((packet[1][0], packet[1][1]), (packet[2][0], packet[2][1]))))
-            #                            packet_protocol(TCP/UDP)
-            flow_key = flow_key_part1 + (packet[3],)
+            #             source_ip     source_port
+            src_tuple = (packet[1][0], packet[1][1])
+
+            #             dest_ip       dest_port
+            dst_tuple = (packet[2][0], packet[2][1])
+
+            # Canonical key for current flux(source/destination are interchangeable)
+            # Packets from A->B and B->A are in the same flux.
+            # Basically contains all connections from A->B and B<-A in the same flux.
+            if src_tuple < dst_tuple:
+                canonical_key = (src_tuple, dst_tuple)
+            else:
+                canonical_key = (dst_tuple, src_tuple)
+            flow_key = canonical_key + (packet[3],)
 
             # Packet Timestamp
             timestamp = float(packet[0].time)
             packet_size = len(packet[0])
 
             # Actualizăm trăsăturile pentru acest flux
-            flow = self.__flows[flow_key]
+            current_flow = self.__flows[flow_key]
 
-            if flow['start_time'] is None:
-                flow['start_time'] = timestamp
+            if current_flow['start_time'] is None:
+                current_flow['start_time'] = timestamp
 
             # Calculăm timpul dintre pachete (inter-arrival time)
-            if flow['end_time'] is not None:
-                inter_arrival_time = timestamp - flow['end_time']
-                flow['inter_arrival_times'].append(inter_arrival_time)
+            if current_flow['end_time'] is not None:
+                inter_arrival_time = timestamp - current_flow['end_time']
+                current_flow['inter_arrival_times'].append(inter_arrival_time)
 
-            flow['end_time'] = timestamp
-            flow['packets'] += 1
-            flow['bytes'] += packet_size
-            flow['packet_sizes'].append(packet_size)
+            current_flow['end_time'] = timestamp
+            current_flow['packets'] += 1
+            current_flow['bytes'] += packet_size
+            current_flow['packet_sizes'].append(packet_size)
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
 class extract_features():
