@@ -39,8 +39,9 @@ class extract_flows():
         : return: Does not have a return type
         """
 
+        # Keys to this are: ((ip, port), (ip, port), protocol) where (ip, port) are source/destination
         self.__flows = defaultdict(lambda: {
-        'packets': 0,
+        'packet_count': 0,
         'bytes': 0,
         'start_time': None,
         'end_time': None,
@@ -55,7 +56,7 @@ class extract_flows():
         :param : no input parameters.
         :return self.flows: Contains network flows extracted from a single pcap/pcapng file.
         """
-        
+
         return self.__flows
 
     def __extract_flows(self):
@@ -72,9 +73,13 @@ class extract_flows():
             #             dest_ip       dest_port
             dst_tuple = (packet[2][0], packet[2][1])
 
-            # Canonical key for current flux(source/destination are interchangeable)
-            # Packets from A->B and B->A are in the same flux.
-            # Basically contains all connections from A->B and B<-A in the same flux.
+            # A flow is basically a comunication between A and B.
+            # This comunication is mapped by (source_ip, source_port, destination_ip, destination_port, protocol). where A, B = source/destination ip's.
+            # If packets are A->B that means one new separate flux.
+            # If packets are B-> A that means one new separate flux.
+            # This creates 2 new fluxed that keep track of direction.
+            # To keep things simple i want to create a new flux that knows that between A and B is a communication and does not care about direction information(A -> B / B -> A).
+            # By sorting the canonical key min -> max / max -> min (chose min-max) disregards the direction information from the packet.
             if src_tuple < dst_tuple:
                 canonical_key = (src_tuple, dst_tuple)
             else:
@@ -82,22 +87,23 @@ class extract_flows():
             flow_key = canonical_key + (packet[3],)
 
             # Packet Timestamp
-            timestamp = float(packet[0].time)
+            packet_timestamp = float(packet[0].time)
+            # Packet size
             packet_size = len(packet[0])
 
-            # Actualizăm trăsăturile pentru acest flux
+            # Creating current flow, based on flow key
             current_flow = self.__flows[flow_key]
 
             if current_flow['start_time'] is None:
-                current_flow['start_time'] = timestamp
+                current_flow['start_time'] = packet_timestamp
 
-            # Calculăm timpul dintre pachete (inter-arrival time)
+            # Calculating time between packets (inter-arrival time)
             if current_flow['end_time'] is not None:
-                inter_arrival_time = timestamp - current_flow['end_time']
+                inter_arrival_time = packet_timestamp - current_flow['end_time']
                 current_flow['inter_arrival_times'].append(inter_arrival_time)
 
-            current_flow['end_time'] = timestamp
-            current_flow['packets'] += 1
+            current_flow['end_time'] = packet_timestamp
+            current_flow['packet_count'] += 1
             current_flow['bytes'] += packet_size
             current_flow['packet_sizes'].append(packet_size)
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
@@ -129,8 +135,8 @@ class extract_features():
             # Extract flow duratioj
             self.__extract_flow_duration(data)
 
-            # extract flow total packets 
-            self.__features['total_packets'] = data['packets']
+            # extract flow total packets
+            self.__features['total_packets'] = data['packet_count']
 
             # extract flow total bytes
             self.__features['total_bytes'] =  data['bytes']
@@ -141,7 +147,7 @@ class extract_features():
             # Extract flow interarrival time statistics
             self.__extract_flow_iat(data)
 
-            # Write model features to csv (for a single network flow) 
+            # Write model features to csv (for a single network flow)
             # One data instance(one line) in the csv represents features extracted from a single network flow.
             self.__write_to_csv()
 
@@ -216,7 +222,7 @@ class extract_features():
         :param data: value for self.__flows dictionary.
         """
 
-        self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['packets'] > 1 else 0
+        self.__features['flow_duration_sec'] = data['end_time'] - data['start_time'] if data['packet_count'] > 1 else 0
 
     def __extract_flow_packet_statistics(self, data):
         """
