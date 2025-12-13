@@ -1,0 +1,83 @@
+\documentclass[a4paper]{article}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\title{Proiect Integrator de Cercetare în Securitatea Calculatoarelor - Raport Final}
+\author{Marius-Vlad Dumitru}
+\date{\today}
+\begin{document}
+\maketitle
+
+\section{Introducere}
+    \subsection{Cerințele Proiectului}
+        Proiectul integrator de cercetare în securitatea calculatoarelor, master BIOSINF, pentru anul universitar 2025-2026, are următoarele cerințe:
+        \begin{enumerate}
+            \item \textcolor{red} {\textbf{Dezvoltarea unui sistem cu învățare automată, capabil să identifice un anumit tip de trafic de rețea, pe baza setului de date ICSX.}}
+            \item Pentru scrierea și depanarea proiectului se va folosi limbajul de programare Python împreună cu pachete/biblioteci Python relevante pentru această sarcină.
+            \item Realizarea unui raport final care va detalia ceea ce sa realizat în cod.
+            \item Realizarea unei prezentări finale care va rezuma principalele activități și rezultate.
+            \item Susținerea prezentării finale, fizic, la facultate, în data de 23 Ianuarie.
+        \end{enumerate}
+        Pentru început, fiecare echipă a trebui să aleagă tipul de trafic pe care doresc să lucreze. Eu am ales traficul de \textbf{\textcolor{red}{Netflix}}, prin urmare, \textbf{am dezvoltat un sistem cu învățare automată, capabil să identifice trafic de Netflix, pe baza setului de date ICSX.}\\
+        Sistemul cu învățare automată oferă la ieșirea sa \textbf{probabilitatea} ca instanța de date de la intrare să fie trafic de Netflix.
+
+    \subsection{Repo Git}
+        Repo de git asociat proiectului este la adresa: \url{https://gitlab.cs.pub.ro/marius_vlad.dumitru/picsc-2025}\\
+       Codul proiectului este la adresa: \url{https://gitlab.cs.pub.ro/marius_vlad.dumitru/picsc-2025/-/tree/main/src}\\
+       Raportul final(acest document) împreună cu prezentarea finală sunt la:
+       % links to pdf files. Don't modify the links.
+       \begin{itemize}
+            \item Raport: \url{https://gitlab.cs.pub.ro/marius_vlad.dumitru/picsc-2025/-/blob/main/Final/PICSC_FinalReport_Dumitru_Marius-Vlad.pdf}
+            \item Prezentare: \url{https://gitlab.cs.pub.ro/marius_vlad.dumitru/picsc-2025/-/blob/main/Final/PICSC_FinalPresentation_Dumitru_Marius-Vlad.pdf}
+       \end{itemize}
+
+    \subsection{Etape principale}
+        Pentru dezvoltarea proiectului, am parcurs următoarele etape principale:
+        \begin{enumerate}
+            \item Construcția setului de date.
+            \item Construcția modelului cu învățare automată.
+            \item Antrenarea modelului cu învățare automată.
+            \item Evaluarea modelului cu învățare automată.
+            \item Redactarea raportului și a prezentării finale.
+        \end{enumerate}
+        Etapele 1-4 înseamnă dezvoltarea de cod Python.\\
+        Etapa 5 înseamnă redactarea documentelor pentru evaluarea finală.\\
+        Nu în ultimul rând, etapa 6, evaluarea finală, implică susținerea prezentării la facultate, ce urmează să fie parcursă.
+
+\section{Construcția setului de date}
+    Etapele pentru construcția setului de date au fost:
+    \begin{enumerate}
+        \item Definirea anatomiei unui flux de date(flow) de trafic de rețea.
+        \item Definirea anatomiei unei instanțe de date pe baza anatomiei unui flux de date de trafic de rețea.
+        \item Citirea fișierelor .pcap/.pcapng și extragerea pachetelor de trafic de rețea din acestea.
+        \item Extragerea valorilor fluxurilor de date(flows) de trafic de rețea din pachetele extrase la punctul anterior.
+        \item Extragerea valorilor instanțelor de date din valorile fluxurilor de date(flows) extrase la punctul anterior.
+        \item Salvarea valorilor instanțelor de date extrase la punctul anterior într-un fișier \textbf{.csv} - setul de date.
+        \item Citirea fișierului .csv creat la punctul anterior și definirea subsetului de antrenare și a subsetului de validare.
+    \end{enumerate}
+    Setul de date folosit pentru antrenarea și evaluarea modelului cu învățare automată este format dintr-un număr mare de instanțe de date. Ca principiu general, cu cât numărul de instanțe de date, ce formează setul de date, este mai mare, cu atât performanța modelului va fi mai bună.\\
+    Este de dorit ca instanțele de date să aibă valori diferite.\\
+    Proiectul folosește setul de date \textbf{ICSX} din care au fost extrase valorile instanțelor de date folosite pentru antrenarea și evaluarea modelului cu învățare automată. Acesta este format din diverse tipuri de trafic de rețea, NonVPN și VPN, capturat folosind utilitarul Wireshark, salvat în fișiere tip \textbf{.pcapng} sau \textbf{.pcap}, formatele native ale Wireshak.\\
+    Fișierele \textbf{.pcapng} sau \textbf{.pcap} conțin pachete de trafic de rețea \textbf{de un singur tip}, numele fișierului indicând tipul traficului de rețea salvat.\\
+    Pentru proiectul meu, de interes este traficul de Netflix, aflându-se în următoarele fișiere:
+    \begin{itemize}
+        \item Pentru trafic \textbf{NonVPN}:
+            \begin{itemize}
+                \item netflix1\_nonvpn.pcap
+                \item netflix2\_nonvpn.pcap
+                \item netflix3\_nonvpn.pcap
+                \item nteflix4\_nonvpn.pcap
+            \end{itemize}
+        \item Pentru trafic \textbf{VPN}:
+            \begin{itemize}
+                \item vpn\_netflix\_A.pcap
+            \end{itemize}
+    \end{itemize}
+    
+    \subsection{Anatomia unei instanțe de date}
+        \textbf{\color{red}{Anatomia unei instanțe de date este formată din una sau mai multe trăsături. Fiecare trăsătură, în parte, aduce o informație în plus ce definește instanța de date.}}\\
+        Definirea anatomiei unei instanțe de date înseamnă fixarea trăsăturilor ce o definesc. Pentru a putea fixa trăsăturile unei instanțe de date, avem nevoie de noțiunea de flux de date.
+
+        \subsubsection{Anatomia unui flux de date de rețea}
+            Aici intra vrajeala cu fluxul de date. 
+\end{document}
