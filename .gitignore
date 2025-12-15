@@ -2,7 +2,7 @@
 .idea
 
 # Ignore dataset-archive, dataset-unarchived. TOO BIG.
-dataset-archive
+dataset-archived
 dataset-unarchived
 
 # Ignore dataset folder for now.
