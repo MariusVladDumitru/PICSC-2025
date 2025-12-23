@@ -9,6 +9,29 @@
 %configs
 \setcounter{secnumdepth}{3} %depth
 
+% source code listing formatting
+\lstdefinestyle{pythonstyle}{
+    language=Python,
+    basicstyle=\ttfamily\normalsize,
+    keywordstyle=\color{blue!70!black}\bfseries,
+    stringstyle=\color{green!40!black},
+    commentstyle=\color{gray}\itshape,
+    numberstyle=\tiny\color{gray},
+    numbers=left,
+    stepnumber=1,
+    numbersep=8pt,
+    tabsize=4,
+    showstringspaces=false,
+    breaklines=true,
+    breakatwhitespace=true,
+    frame=single,
+    rulecolor=\color{black!30},
+    backgroundcolor=\color{black!3},
+    captionpos=b,
+    keepspaces=true,
+    upquote=true
+}
+
 % title, author, date
 \title{Proiect Integrator de Cercetare în Securitatea Calculatoarelor 2025-2026\\Raport Final}
 \author{Marius-Vlad Dumitru}
@@ -20,19 +43,21 @@
 \newpage
 \tableofcontents
 \newpage
+\lstset{style=pythonstyle} % activate listing of python code
 
 % Chapter 1
 \chapter{Introducere}
+    În acest capitol am prezentat cerințele proiectului, repo-ul de git asociat proiectului, etapele principale generale parcurse pentru realizarea proiectului.
     \section{Cerințele Proiectului}
         Proiectul integrator de cercetare în securitatea calculatoarelor, master BIOSINF, pentru anul universitar 2025-2026, are următoarele cerințe:
         \begin{enumerate}
             \item \textcolor{red} {\textbf{Dezvoltarea unui sistem cu învățare automată, capabil să identifice un anumit tip de trafic de rețea, pe baza setului de date ICSX.}}
-            \item Pentru scrierea și depanarea proiectului se va folosi limbajul de programare Python împreună cu pachete/biblioteci relevante pentru această sarcină.
+            \item Pentru scrierea și depanarea proiectului se va folosi limbajul de programare Python împreună cu pachete/biblioteci relevante.
             \item Realizarea unui raport final care va detalia ceea ce sa realizat în cod.
             \item Realizarea unei prezentări finale care va rezuma principalele activități și rezultate.
             \item Susținerea prezentării finale, fizic, la facultate, în data de 23 Ianuarie.
         \end{enumerate}
-        Pentru început, fiecare echipă a trebui să aleagă tipul de trafic pe care doresc să lucreze. Eu am ales traficul de \textbf{\textcolor{red}{Netflix}}, prin urmare, \textbf{am dezvoltat un sistem cu învățare automată, capabil să identifice trafic de Netflix, pe baza setului de date ICSX.}
+        Pentru început, fiecare echipă a trebui să aleagă tipul de trafic pe care sistemul trebuie să îl recunoască. Eu am ales traficul de \textbf{\textcolor{red}{Netflix}}, prin urmare, \textbf{am dezvoltat un sistem cu învățare automată, capabil să identifice trafic de Netflix, pe baza setului de date ICSX.}
 
     \section{Repo Git}
         Repo de git asociat proiectului este la adresa: \url{https://gitlab.cs.pub.ro/marius_vlad.dumitru/picsc-2025}\\
@@ -53,25 +78,23 @@
             \item Evaluarea modelului cu învățare automată.
             \item Redactarea raportului și a prezentării finale.
         \end{enumerate}
-        Etapele 1-4 înseamnă dezvoltarea de cod Python.\\
-        Etapa 5 înseamnă redactarea documentelor pentru evaluarea finală.\\
-        Nu în ultimul rând, etapa 6, evaluarea finală, implică susținerea prezentării la facultate, ce urmează să fie parcursă.
 
 % Chapter 2
 \chapter{Construcția setului de date}
-    Etapele pentru construcția setului de date au fost:
+    În acest capitol am detaliat modul în care am construit subsetul de antrenare și subsetul de validare, necesare pentru modelul cu învățare automată. Cele două subseturi de date au fost obținute dintr-un set de date principal, al cărui construcție am detaliat-o în continuare.\\
+    Etapele pentru construcția setului de date principal au fost:
     \begin{enumerate}
-        \item Definirea anatomiei unui flux de date(flow) de trafic de rețea.
-        \item Definirea anatomiei unei instanțe de date pe baza anatomiei unui flux de date de trafic de rețea.
-        \item Citirea fișierelor .pcap/.pcapng și extragerea pachetelor de trafic de rețea din acestea.
-        \item Extragerea valorilor fluxurilor de date(flows) de trafic de rețea din pachetele extrase la punctul anterior.
-        \item Extragerea valorilor instanțelor de date din valorile fluxurilor de date(flows) extrase la punctul anterior.
-        \item Salvarea valorilor instanțelor de date extrase la punctul anterior într-un fișier \textbf{.csv} - setul de date.
-        \item Citirea fișierului .csv creat la punctul anterior și definirea subsetului de antrenare și a subsetului de validare.
+        \item Definirea anatomiei unui flux de date(flow) de pachete de trafic de rețea. \label{FlowDefinition}
+        \item Definirea anatomiei unei instanțe de date, pe baza anatomiei unui flux(flow) de pachete de trafic de rețea, stabilită la punctul \ref{FlowDefinition}. \label{DataInstanceDefinition}
+        \item Citirea fișierelor .pcap/.pcapng și extragerea pachetelor de trafic de rețea din acestea. \label{CitirePcap}
+        \item Extragerea valorilor fluxurilor de date(flows) de pachete de trafic de rețea din pachetele extrase la punctul \ref{CitirePcap}. \label{ExtractNetworkFlows}
+        \item Extragerea valorilor instanțelor de date din valorile fluxurilor de date(flows) extrase la punctul \ref{ExtractNetworkFlows}. \label{ExtractDataInstance}
+        \item Salvarea valorilor instanțelor de date extrase la punctul \ref{ExtractDataInstance} într-un fișier \textbf{.csv} - setul de date principal. \label{WriteCSV}
+        \item Citirea fișierului .csv creat la punctul \ref{WriteCSV} și definirea subsetului de antrenare și a subsetului de validare. \label{ReadCSV}
     \end{enumerate}
-    Setul de date folosit pentru antrenarea și evaluarea modelului cu învățare automată este format dintr-un număr mare de instanțe de date. Ca principiu general, cu cât numărul de instanțe de date, ce formează setul de date, este mai mare, cu atât performanța modelului va fi mai bună.\\
-    Este de dorit ca instanțele de date să aibă valori diferite.\\
-    Proiectul folosește setul de date \textbf{ICSX} din care au fost extrase valorile instanțelor de date folosite pentru antrenarea și evaluarea modelului cu învățare automată. Acesta este format din diverse tipuri de trafic de rețea, NonVPN și VPN, capturat folosind utilitarul Wireshark, salvat în fișiere tip \textbf{.pcapng} sau \textbf{.pcap}, formatele native ale Wireshak.\\
+    Am avut nevoie de construcțiile de la etapele \ref{FlowDefinition} și \ref{DataInstanceDefinition} pentru a putea înțelege care sunt trăsăturile relevante ce descriu o instanță de date pentru traficul de Netflix, pentru a scrie tipurile de date, în python, necesare pentru memorarea și salvarea valorilor instanțelor de date, deci a setului principal de date.\\
+    Valorile instanțelor de date, ale setului de date principal le-am salvat într-un fișier .csv(etapa \ref{WriteCSV}), după care am făcut împărțirea în subsetul de antrenare și subsetul de validare.\\
+    Proiectul folosește setul de date \textbf{ICSX} din care au fost extrase valorile instanțelor de date, deci setul de date principal, folosite pentru antrenarea și evaluarea modelului cu învățare automată. Acesta este format din diverse tipuri de trafic de rețea, NonVPN și VPN, capturat folosind utilitarul Wireshark, salvat în fișiere tip \textbf{.pcapng} sau \textbf{.pcap}, formatele native Wireshak.\\
     Fișierele \textbf{.pcapng} sau \textbf{.pcap} conțin pachete de trafic de rețea \textbf{de un singur tip}, numele fișierului indicând tipul traficului de rețea salvat.\\
     Pentru proiectul meu, de interes este traficul de Netflix, aflându-se în următoarele fișiere:
     \begin{itemize}
@@ -88,9 +111,10 @@
             \end{itemize}
     \end{itemize}
 
-    \section{Definiția unui flux de date de rețea}
-        Un flux de date de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP).\\
-        Prin urmare, un flux de date de rețea este definit de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
+    \section{Definiția unui flux de pachete de rețea}
+        În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie să fixez această noțiune pentru a putea defini trăsăturile unei instanțe de date, deci, pentru a putea, extrage instanțe de date și construi setul de date principal.\\
+        Un flux(flow) de pachete de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP).\\
+        Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
         \begin{equation}
             \label{Eq:Flux-FormA}
             \color{red}{Flux = \text{(IP\_Endpoint-A, IP\_Endpoint-B, Port\_Endpoint-A, Port\_Endpoint-B, Protocol-Transport)}}
@@ -105,13 +129,13 @@
             \label{Eq:Flux-FormC}
             \color{red}{Flux = \text{(EndPoint-A, EndPoint-B, Protocol-Transport)}}
         \end{equation} 
-        Relațiile (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}) reprezintă definiția unui flux de rețea. Cele trei relații exprimă același lucru sub forme diferite, ele fiind echivalente.\\
-        Relația (\ref{Eq:Flux-FormA}) - reprezintă forma standard a unui flux de rețea ca structură de cvintuplu, conform definiției.\\
-        Relația (\ref{Eq:Flux-FormB}) - reprezintă forma grupată a unui flux de rețea, având în componență două tupluri împreună cu protocolul de transport.\\
+        Relațiile (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}) reprezintă definiția unui flux de pachete de rețea. Cele trei relații exprimă același lucru sub forme diferite, ele fiind echivalente.\\
+        Relația (\ref{Eq:Flux-FormA}) - reprezintă forma standard a unui flux de pachete de rețea ca structură de cvintuplu, conform definiției.\\
+        Relația (\ref{Eq:Flux-FormB}) - reprezintă forma grupată a unui flux de pachete de rețea, având în componență două tupluri împreună cu protocolul de transport.\\
         Relația (\ref{Eq:Flux-FormC}) - pune în valoare dispozitivele din rețea între care se realizează comunicația împreună cu protocolul de transport.\\
         Explicitarea relațiilor (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}):
         \begin{itemize}
-            \item \textbf{Flux} - tuplu ce caracterizează un flux de date.
+            \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
             \item \textbf{Endpoint-A = (IP\_Endpoint-A, Port\_Endpoint-A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
             \item \textbf{IP\_Endpoint-A} - adresa IP a dispozitivului Endpoint-A.
             \item \textbf{Port\_Endpoint-A} - portul dispozitivului Endpoint-A.
@@ -122,25 +146,26 @@
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
-            \item Prin tuplu, înțelegem o modalitate de a grupa elemente, care au sens să fie împreună, și tipul de date \textbf{tuple} din limbajul Python. Acest aspect este important scrierea codului Python.
-            \item Am menționat anterior că Endpoint-A reprezintă "primul dispozitiv", iar Endpoint-B reprezintă "al doilea dispozitiv" al comunicației. Cei doi termeni i-am folosit strict pentru a arăta că ambele dispozitive comunică între ele, ei nu indică nimic legat de sensul comunicației. A nu se înțelege că sensul comunicației este $\text{Endpoint-A} \to $\text{Endpoint-B} sau $\text{Endpoint-B} \to $\text{Endpoint-A}, în definiția dată(deci și în cele 3 relații amintite anterior) nu există nicio informație legată de sensul comunicației.
-            \item Având în vedere observația anterioară, întrucât definiția dată nu spune nimic despre sensul comunicației dintre cele două endpoint-uri, vom considera comunicația ca fiind \textbf{bidirecțională}.
+            \item Prin tuplu înțelegem tipul de date \textbf{tuple} din Python.
+            \item Un singur flux de pachete de rețea este format din totalitatea pachetelor de rețea care au în comun aceeași valoare a structurii de tuplu.
+            \item Am menționat anterior că Endpoint-A reprezintă "primul dispozitiv", iar Endpoint-B reprezintă "al doilea dispozitiv" al comunicației. Cei doi termeni i-am folosit strict pentru a arăta că ambele dispozitive comunică între ele, ei nu indică nimic legat de sensul comunicației. Definiția dată nu oferă informație legată de sensul comunicației.
+            \item Întrucât definiția dată nu spune nimic despre sensul comunicației dintre cele două endpoint-uri, vom considera comunicația ca fiind \textbf{bidirecțională}.
         \end{enumerate}
-        Am arătat faptul că, între Endpoint-A și Endpoint-B, conform definiței(și a celor trei relații anterioare) date, există o comunicare de tip bidirecțional, deci sensul de comunicație este ignorat.\\
+        Am arătat faptul că, între Endpoint-A și Endpoint-B, conform definiței date, există o comunicare de tip bidirecțional, deci sensul de comunicație este ignorat.\\
         Având în vedere specificul proiectului, sensul comunicației este o componentă importantă ce nu trebuie ignorată. Din acest considerent, am modificat relația (\ref{Eq:Flux-FormB}) în:
         \begin{equation}
             \label{Eq:Flux-Final}
             \color{red}{Flux = \text{((IP\_Endpoint-A, Port\_Endpoint-A), (IP\_Endpoint-B, Port\_Endpoint-B), direction, Proto-Trans)}}
         \end{equation} unde:
         \begin{itemize}
-            \item \textbf{Flux} - tuplu ce caracterizează un flux de date.
+            \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
             \item \textbf{Endpoint-A = (IP\_Endpoint-A, Port\_Endpoint-A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
             \item \textbf{IP\_Endpoint-A} - adresa IP a dispozitivului Endpoint-A.
             \item \textbf{Port\_Endpoint-A} - portul dispozitivului Endpoint-A.
             \item \textbf{Endpoit-B = (IP\_Endpoint-B, Port\_Endpoint-B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
             \item \textbf{IP\_Endpoint-B} - adresa IP a dispozitivului Endpoint-B.
             \item \textbf{Port\_Endpoint-B} - portul dispozitivului Endpoint-B.
-            \item \textbf{direction} - sensul comunicației dintre Endpoint-A și Endpoint-B pentru un flux de date. Poate avea două valori:
+            \item \textbf{direction} - sensul comunicației dintre Endpoint-A și Endpoint-B pentru un flux de pachete de rețea. Poate avea două valori:
                 \begin{itemize}
                     \item \textbf{direction = "forward"} . Sensul de comunicație "înainte".
                     \item \textbf{direction = "reversed"} . Sensul de comunicație "înapoi".
@@ -179,9 +204,9 @@
                 Stabilesc direcția "forward" ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_A} la \lstinline[language=Python]{endpoint_B}.\\
                 Stabilesc direcția "reversed" ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_B} la \lstinline[language=Python]{endpoint_A}.
         \end{enumerate}
-        În concluzie, un flux de date de rețea(folosit în cod), reprezintă totalitatea pachetelor de rețea transmise între două dispozitive, \textbf{numai într-un singur sens}, folosind adresele IP și porturile asociate dispozitivelor împreună cu un protocol de transport(TCP/UDP). Relația (\ref{Eq:Flux-Final}) exprimă această definiție.
+        În concluzie, un flux de pachete de rețea reprezintă totalitatea pachetelor de rețea transmise între două dispozitive, \textbf{numai într-un singur sens}, folosind adresele IP și porturile asociate dispozitivelor împreună cu un protocol de transport(TCP/UDP). Relația (\ref{Eq:Flux-Final}) exprimă această definiție. 
         
-    \section{Anatomia unui flux de date de rețea}
+    \section{Anatomia unui flux de pachete date de rețea}
         Anatomia unui flux de date de retea este aici. BLA BLA BLA
 
     \section{Anatomia unei instanțe de date}
