@@ -114,21 +114,20 @@
     \section{Definiția unui flux de pachete de rețea}
         \label{Def:NetworkFlux}
         În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie să fixez această noțiune pentru a putea defini trăsăturile unei instanțe de date, deci, pentru a putea, extrage instanțe de date și construi setul de date principal.\\
-        Un flux(flow) de pachete de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP).\\
-        Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
+        Un flux(flow) de pachete de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP). Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
         \begin{equation}
             \label{Eq:Flux-FormA}
-            \color{red}{Flux = \text{(IP\_Endpoint-A, IP\_Endpoint-B, Port\_Endpoint-A, Port\_Endpoint-B, Protocol-Transport)}}
+            \color{red}{Flux = \text{(IP\_A, IP\_B, Port\_A, Port\_B, P\_Transp)}}
         \end{equation}
         Putem grupa:
         \begin{equation}
             \label{Eq:Flux-FormB}
-            \color{red}{Flux = \text{((IP\_Endpoint-A, Port\_Endpoint-A), (IP\_Endpoint-B, Port\_Endpoint-B), Protocol-Transport)}}
+            \color{red}{Flux = \text{((IP\_A, Port\_A), (IP\_B, Port\_B), P\_Transp)}}
         \end{equation}
         Astfel relația devine:
         \begin{equation}
             \label{Eq:Flux-FormC}
-            \color{red}{Flux = \text{(EndPoint-A, EndPoint-B, Protocol-Transport)}}
+            \color{red}{Flux = \text{(EndPoint\_A, EndPoint\_B, P\_Transp)}}
         \end{equation} 
         Relațiile (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}) reprezintă definiția unui flux de pachete de rețea. Cele trei relații exprimă același lucru sub forme diferite, ele fiind echivalente.\\
         Relația (\ref{Eq:Flux-FormA}) - reprezintă forma standard a unui flux de pachete de rețea ca structură de cvintuplu, conform definiției.\\
@@ -137,41 +136,41 @@
         Explicitarea relațiilor (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}):
         \begin{itemize}
             \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
-            \item \textbf{Endpoint-A = (IP\_Endpoint-A, Port\_Endpoint-A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_Endpoint-A} - adresa IP a dispozitivului Endpoint-A.
-            \item \textbf{Port\_Endpoint-A} - portul dispozitivului Endpoint-A.
-            \item \textbf{Endpoit-B = (IP\_Endpoint-B, Port\_Endpoint-B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_Endpoint-B} - adresa IP a dispozitivului Endpoint-B.
-            \item \textbf{Port\_Endpoint-B} - portul dispozitivului Endpoint-B.
-            \item \textbf{Protocol-Transport} - protocolul de transport al comunicației. Poate fi \textbf{TCP} sau \textbf{UDP}.
+            \item \textbf{Endpoint\_A = (IP\_A, Port\_A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_A} - adresa IP a dispozitivului Endpoint\_A.
+            \item \textbf{P\_A} - portul dispozitivului Endpoint\_A.
+            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_B} - adresa IP a dispozitivului Endpoint\_B.
+            \item \textbf{P\_B} - portul dispozitivului Endpoint\_B.
+            \item \textbf{P\_Transp} - protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
             \item Prin tuplu înțelegem tipul de date \textbf{tuple} din Python. \label{Obs-1}
             \item Un singur flux de pachete de rețea este format din totalitatea pachetelor de rețea care au în comun aceeași valoare a structurii de tuplu. \label{Obs-2}
-            \item Am menționat anterior că Endpoint-A reprezintă "primul dispozitiv", iar Endpoint-B reprezintă "al doilea dispozitiv" al comunicației. Cei doi termeni i-am folosit strict pentru a arăta că ambele dispozitive comunică între ele, ei nu indică nimic legat de sensul comunicației. Definiția dată nu oferă informație legată de sensul comunicației.
+            \item Am menționat anterior că Endpoint\_A reprezintă "primul dispozitiv", iar Endpoint\_B reprezintă "al doilea dispozitiv" al comunicației. Cei doi termeni i-am folosit strict pentru a arăta că ambele dispozitive comunică între ele, ei nu indică nimic legat de sensul comunicației. Definiția dată nu oferă informație legată de sensul comunicației.
             \item Întrucât definiția dată nu spune nimic despre sensul comunicației dintre cele două endpoint-uri, vom considera comunicația ca fiind \textbf{bidirecțională}.
         \end{enumerate}
-        Am arătat faptul că, între Endpoint-A și Endpoint-B, conform definiței date, există o comunicare de tip bidirecțional, deci sensul de comunicație este ignorat.\\
+        Am arătat faptul că, între Endpoint\_A și Endpoint\_B, conform definiței date, există o comunicare de tip bidirecțional, deci sensul de comunicație este ignorat.\\
         Având în vedere specificul proiectului, sensul comunicației este o componentă importantă ce nu trebuie ignorată. Din acest considerent, am modificat relația (\ref{Eq:Flux-FormB}) în:
         \begin{equation}
             \label{Eq:Flux-Final}
-            \color{red}{Flux = \text{((IP\_Endpoint-A, Port\_Endpoint-A), (IP\_Endpoint-B, Port\_Endpoint-B), direction, Proto-Trans)}}
+            \color{red}{Flux = \text{((IP\_A, P\_A), (IP\_B, P\_B), direction, P\_Transp)}}
         \end{equation} unde:
         \begin{itemize}
             \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
-            \item \textbf{Endpoint-A = (IP\_Endpoint-A, Port\_Endpoint-A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_Endpoint-A} - adresa IP a dispozitivului Endpoint-A.
-            \item \textbf{Port\_Endpoint-A} - portul dispozitivului Endpoint-A.
-            \item \textbf{Endpoit-B = (IP\_Endpoint-B, Port\_Endpoint-B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_Endpoint-B} - adresa IP a dispozitivului Endpoint-B.
-            \item \textbf{Port\_Endpoint-B} - portul dispozitivului Endpoint-B.
-            \item \textbf{direction} - sensul comunicației dintre Endpoint-A și Endpoint-B pentru un flux de pachete de rețea. Poate avea două valori:
+            \item \textbf{Endpoint\_A = (IP\_A, P\_A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_A} - adresa IP a dispozitivului Endpoint\_A.
+            \item \textbf{P\_A} - portul dispozitivului Endpoint\_A.
+            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_B} - adresa IP a dispozitivului Endpoint\_B.
+            \item \textbf{P\_B} - portul dispozitivului Endpoint\_B.
+            \item \textbf{direction} - sensul comunicației dintre Endpoint\_A și Endpoint\_B pentru un flux de pachete de rețea. Poate avea două valori:
                 \begin{itemize}
                     \item \textbf{direction = "forward"} . Sensul de comunicație "înainte".
                     \item \textbf{direction = "reversed"} . Sensul de comunicație "înapoi".
                 \end{itemize}
-            \item \textbf{Proto-Trans} - protocolul de transport al comunicației. Poate fi \textbf{TCP} sau \textbf{UDP}.
+            \item \textbf{P\_Transp} - protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
