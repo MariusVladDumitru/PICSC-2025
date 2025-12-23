@@ -84,8 +84,8 @@
     În acest capitol am detaliat modul în care am construit subsetul de antrenare și subsetul de validare, necesare pentru modelul cu învățare automată. Cele două subseturi de date au fost obținute dintr-un set de date principal, al cărui construcție am detaliat-o în continuare.\\
     Etapele pentru construcția setului de date principal au fost:
     \begin{enumerate}
-        \item Definirea anatomiei unui flux de date(flow) de pachete de trafic de rețea. \label{FlowDefinition}
-        \item Definirea anatomiei unei instanțe de date, pe baza anatomiei unui flux(flow) de pachete de trafic de rețea, stabilită la punctul \ref{FlowDefinition}. \label{DataInstanceDefinition}
+        \item Definiția fluxului(flow) de pachete de trafic de rețea. \label{FlowDefinition}
+        \item Definirea anatomiei unei instanțe de date, pe baza definiției unui flux(flow) de pachete de trafic de rețea, stabilită la punctul \ref{FlowDefinition}. \label{DataInstanceDefinition}
         \item Citirea fișierelor .pcap/.pcapng și extragerea pachetelor de trafic de rețea din acestea. \label{CitirePcap}
         \item Extragerea valorilor fluxurilor de date(flows) de pachete de trafic de rețea din pachetele extrase la punctul \ref{CitirePcap}. \label{ExtractNetworkFlows}
         \item Extragerea valorilor instanțelor de date din valorile fluxurilor de date(flows) extrase la punctul \ref{ExtractNetworkFlows}. \label{ExtractDataInstance}
@@ -112,6 +112,7 @@
     \end{itemize}
 
     \section{Definiția unui flux de pachete de rețea}
+        \label{Def:NetworkFlux}
         În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie să fixez această noțiune pentru a putea defini trăsăturile unei instanțe de date, deci, pentru a putea, extrage instanțe de date și construi setul de date principal.\\
         Un flux(flow) de pachete de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP).\\
         Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
@@ -146,8 +147,8 @@
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
-            \item Prin tuplu înțelegem tipul de date \textbf{tuple} din Python.
-            \item Un singur flux de pachete de rețea este format din totalitatea pachetelor de rețea care au în comun aceeași valoare a structurii de tuplu.
+            \item Prin tuplu înțelegem tipul de date \textbf{tuple} din Python. \label{Obs-1}
+            \item Un singur flux de pachete de rețea este format din totalitatea pachetelor de rețea care au în comun aceeași valoare a structurii de tuplu. \label{Obs-2}
             \item Am menționat anterior că Endpoint-A reprezintă "primul dispozitiv", iar Endpoint-B reprezintă "al doilea dispozitiv" al comunicației. Cei doi termeni i-am folosit strict pentru a arăta că ambele dispozitive comunică între ele, ei nu indică nimic legat de sensul comunicației. Definiția dată nu oferă informație legată de sensul comunicației.
             \item Întrucât definiția dată nu spune nimic despre sensul comunicației dintre cele două endpoint-uri, vom considera comunicația ca fiind \textbf{bidirecțională}.
         \end{enumerate}
@@ -174,8 +175,7 @@
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
-            \item Relația (\ref{Eq:Flux-Final}) reprezintă varianta finală a definiției unui flux de date de rețea, variantă pe care am folosit-o în cod.
-            \item Relația (\ref{Eq:Flux-Final}) introduce suplimentar parametrul \textbf{direction} care indică sensul comunicației dintre cele două endpoint-uri.
+            \item Relația (\ref{Eq:Flux-Final}) introduce, în plus, parametrul \textbf{direction} care indică sensul comunicației dintre cele două endpoint-uri.
             \item Definiția valorilor \textbf{"forward"} și \textbf{"reversed"} este în cod:
                 \begin{lstlisting}[language=Python, gobble=20]
                     #             source_ip     source_port
@@ -201,14 +201,24 @@
                         direction = 'reversed'
                 \end{lstlisting}
                 Mai întâi, stabilesc cine sunt \lstinline[language=Python]{endpoint_A} și \lstinline[language=Python]{endpoint_B} pe baza unei ordonări crescătoare a tuplurilor \lstinline[language=Python]{src_tuple} și \lstinline[language=Python]{dst_tuple}. \lstinline[language=Python]{src_tuple} și \lstinline[language=Python]{dst_tuple} conțin adresele ip sursă-destinație și porturile asociate extrase din pachetul de date curent.\\
-                Stabilesc direcția "forward" ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_A} la \lstinline[language=Python]{endpoint_B}.\\
-                Stabilesc direcția "reversed" ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_B} la \lstinline[language=Python]{endpoint_A}.
+                Stabilesc direcția \lstinline[language=Python]{forward} ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_A} la \lstinline[language=Python]{endpoint_B}.\\
+                Stabilesc direcția \lstinline[language=Python]{reversed} ca fiind sensul de comunicație de la \lstinline[language=Python]{endpoint_B} la \lstinline[language=Python]{endpoint_A}.
+            \item Rămân valabile observațiile \ref{Obs-1} și \ref{Obs-2} de la explicitarea relațiilor (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC})
+            \item Relația (\ref{Eq:Flux-Final}) reprezintă varianta finală a definiției unui flux de pachete de rețea, variantă pe care am folosit-o în cod.
         \end{enumerate}
         În concluzie, un flux de pachete de rețea reprezintă totalitatea pachetelor de rețea transmise între două dispozitive, \textbf{numai într-un singur sens}, folosind adresele IP și porturile asociate dispozitivelor împreună cu un protocol de transport(TCP/UDP). Relația (\ref{Eq:Flux-Final}) exprimă această definiție. 
         
-    \section{Anatomia unui flux de pachete date de rețea}
-        Anatomia unui flux de date de retea este aici. BLA BLA BLA
-
+    \section{Trăsăturile fluxurilor de pachete de rețea}
+        În subcapitolul \ref{Def:NetworkFlux} am detaliat modul cum am definit un flux de pachete de rețea unde am reținut relația  (\ref{Eq:Flux-Final}).\\
+        Astăzi, mai mult de 90\% din întreg traficul de rețea este criptat. Asta înseamnă că demersuri precum "Deep Packet Inspecțion"(analiza informației utile a pachetului) sunt inutile pentru că nu putem citi informația utilă din pachet. Din această cauză suntem forțați să luăm în considerare, pentru modelul cu învățare automată, doar trăsături care supraviețuiesc criptării.\\
+        Pentru acest proiect am luat în considerare numai trăsăturile relevante pentru identificarea traficului de Netflix, care supraviețuiesc criptării, nu sunt afectate de criptare.\\
+        Trăsăturile asociate fluxurilor de pachete de rețea se împart în două mari categorii:
+        \begin{enumerate}
+            \item Trăsături \textbf{\color{red}{intraflux}} - exprimă relații din interiorul unui singur flux.
+            \item Trăsături \textbf{\color{red}{interflux}} - exprimă corelații(legături) între multiple fluxuri distincte. 
+        \end{enumerate}
+        CRED CA E NEVOIE SA MODIFICI LA LISTAREA PASILOR PE CARE I-AI PARCURS CA SA CONSTRUIESTI SETUL DE DATE. GANDESTE-TE CE TREBUIE SA MODIFICI SI CUM. CRED CA E NEVOIE SA MODIFICI LA CELE 2 DEFINITII pe care le fixezi.
+        
     \section{Anatomia unei instanțe de date}
         \textbf{\color{red}{Anatomia unei instanțe de date este formată din una sau mai multe trăsături. Fiecare trăsătură, în parte, aduce o informație în plus ce definește instanța de date.}}\\
         Definirea anatomiei unei instanțe de date înseamnă fixarea trăsăturilor componente. Pentru acest lucru este nevoie de cunoașterea noțiunii de flux de date de rețea.
