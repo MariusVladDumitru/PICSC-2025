@@ -78,8 +78,23 @@
             \item Evaluarea modelului cu învățare automată.
             \item Redactarea raportului și a prezentării finale.
         \end{enumerate}
-
-% Chapter 2
+        
+\chapter{Comentarii legate de traficul de Netflix}
+    Înainte de a merge mai departe, am considerat că este uti punctez câteva aspecte legate de traficul de rețea de Netflix.\\
+    Netflix reprezintă un serviciu de streaming audio-video la nivel global având o popularitate foarte mare, pe bază de abonament. În schimbul unei taxe lunare, consumatorii pot vizualiza materiale audio-video(filme, documentare, etc) pe baza mecanismului de "streaming". 
+    Consumatorii nu au acces la fișierele audio-video, nu le pot descărca, conținutul lor este livrat, în timp real, către dispozitivele consumatorilor, prin trafic de rețea. Astfel, informația utilă a pachetelor (payload-ul) este: conținut audio-video, subtitrare, metadate, etc. Din păcate acest payload este criptat, nu îl putem citi, de aceea trebuie să ne concentrăm pe alte aspecte ale traficului de rețea, înafară de payload.\\
+    Câteva aspecte importante ale traficului de Netflix, înafară de payload ar fi:
+    \begin{itemize}
+        \item \textbf{Multiple conexiuni paralele} - Între client și serverul Netflix se creează multiple conexiuni paralele: o conexiune pentru video, altă conexiune pentru audio, altă conexiune pentru subtitrări(într-o limbă aleasă), altă conexiune pentru metadate, etc.
+        \item \textbf{Cantitatea de trafic este puternic disproporționată} - Clientul se conectează la Netflix și cere să se uite la un anumit material(ex: film). Astfel, într-un timp scurt, clientul transmite către server o cantitate mică de trafic. Serverul Netflix răspunde cu una sau mai multe conexiuni prin care livrează materialul audio-video, conexiuni pentru metatate, conexiuni pentru subtitrare, etc., până când se termină materialul audio-video(se termină filmul), se pierde conexiunea sau clientul pune pauză. Astfel serverul trimite către client foarte mult trafic de rețea, mult mai mare față de cantitatea de trafic transmis client-server. Deci cantitatea de trafic client-server este mică, iar cantitatea de trafic server-client este foarte mare, rezultând o disproporție dominantă, de aici și asimetria.
+        \item \textbf{Sensul traficului este puternic disproporționat} - Deoarece există mult mai multă cantitate de trafic server-client decât client-server, sensul comunicației este dominant server-client, deci și o asimetrie a sensului conexiunii.
+        \item \textbf{Trafic în rafale(bursty)} - Cadența înseamnă numărul de pachete transmise în unitatea de timp sau durata de timp dintre două pachete consecutive.\\
+        Netflix împarte materialul audio-video în segmente, acestea fiind transmise individual către client.\\
+        Inițial, înainte ca player-ul să înceapă afișarea materialului audio-video, se face buffering, adică, folosind o cadență mare, este transmis primul segment al materialului până când se umple buffer-ul intern al player-ului, apoi începe vizualizarea(este nevoie de umplerea buffer-ului intern pentru o vizualizare cursivă, fără întreruperi). După urmează o mică pauză(cadența scade), apoi se transmite următorul segment(cadența crește) și tot așa până la final.
+        \item \textbf{Predominant protocolul TCP} - ce-a mai mare parte a conexiunilor folosesc protocolul TCP.
+        \item \textbf{Asimetrie legată de dimensiunea pachetelor} - Sunt foarte multe pachete de dimensiuni mari(conținut audio-video) și puține pachete de dimensiuni mici.
+    \end{itemize}
+    
 \chapter{Construcția setului de date}
     În acest capitol am detaliat modul în care am construit subsetul de antrenare și subsetul de validare necesare pentru modelul cu învățare automată. Cele două subseturi de date au fost obținute dintr-un set de date principal, al cărui construcție am detaliat-o în continuare.\\
     Etapele pentru construcția setului de date principal au fost:
@@ -220,13 +235,14 @@
             \item Trăsături \textbf{\color{red}{intra-flux}} - exprimă relații din interiorul unui singur flux.
             \item Trăsături \textbf{\color{red}{inter-flux}} - exprimă corelații(legături) între multiple fluxuri distincte. 
         \end{enumerate}
-        
+    
     \section{Alegerea trăsăturilor intra-flux}
-        Alegerea trăsăturilor intra-flux este aici.
+        Aceste tipuri de trăsături exprimă relațiile din interiorul unui singur flux. Sunt mai simple față de trăsăturile inter-flux.
 
     \section{Alegerea trăsăturilor inter-flux}
         Alegerea trăsăturilor inter-flux este aici.
-
+        Numarul de fluxuri distincte - un indicator al mai multor conexiuni dintre acelasi server si mai multi clienti deci a mai multor conexiuni paralele. Util pentru identificarea traficului de Netflix. Cu cat este mai mare cu atat am mai multe conexiuni paralele.
+        
     \section{Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux}
         Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux este aici.
 \end{document}
