@@ -81,20 +81,24 @@
 
 % Chapter 2
 \chapter{Construcția setului de date}
-    În acest capitol am detaliat modul în care am construit subsetul de antrenare și subsetul de validare, necesare pentru modelul cu învățare automată. Cele două subseturi de date au fost obținute dintr-un set de date principal, al cărui construcție am detaliat-o în continuare.\\
+    În acest capitol am detaliat modul în care am construit subsetul de antrenare și subsetul de validare necesare pentru modelul cu învățare automată. Cele două subseturi de date au fost obținute dintr-un set de date principal, al cărui construcție am detaliat-o în continuare.\\
     Etapele pentru construcția setului de date principal au fost:
     \begin{enumerate}
-        \item Definiția fluxului(flow) de pachete de trafic de rețea. \label{FlowDefinition}
-        \item Definirea anatomiei unei instanțe de date, pe baza definiției unui flux(flow) de pachete de trafic de rețea, stabilită la punctul \ref{FlowDefinition}. \label{DataInstanceDefinition}
-        \item Citirea fișierelor .pcap/.pcapng și extragerea pachetelor de trafic de rețea din acestea. \label{CitirePcap}
-        \item Extragerea valorilor fluxurilor de date(flows) de pachete de trafic de rețea din pachetele extrase la punctul \ref{CitirePcap}. \label{ExtractNetworkFlows}
-        \item Extragerea valorilor instanțelor de date din valorile fluxurilor de date(flows) extrase la punctul \ref{ExtractNetworkFlows}. \label{ExtractDataInstance}
-        \item Salvarea valorilor instanțelor de date extrase la punctul \ref{ExtractDataInstance} într-un fișier \textbf{.csv} - setul de date principal. \label{WriteCSV}
-        \item Citirea fișierului .csv creat la punctul \ref{WriteCSV} și definirea subsetului de antrenare și a subsetului de validare. \label{ReadCSV}
+        \item Definirea noțiunii de flux(flow) de pachete de trafic de rețea.
+        \item Alegerea trăsăturilor intra-flux relevante.
+        \item Alegerea trăsăturilor inter-flux relevante.
+        \item Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux.
+        \item Implementarea citirii fișierelor .pcap/.pcapng.
+        \item Implementarea extragerii pachetelor de rețea din fișierele .pcap/.pcapng. 
+        \item Implementarea extragerii valorilor fluxurilor(flows) de pachete de trafic de rețea din pachetele extrase anterior. \label{FlowExtraction}
+        \item Implementarea extragerii valorilor trăsăturilor intra-flux din valorile fluxurilor(flows) extrase la punctul \ref{FlowExtraction}.
+        \item Implementarea extragerii valorilor trăsăturilor inter-flux din valorile fluxurilor(flows) extrase la punctul \ref{FlowExtraction}.
+        \item Implementarea extragerii valorilor instanțelor de date din valorile trăsăturilor intra-flux și inter-flux extrase anterior.
+        \item Implementarea salvării valorilor instanțelor de date într-un fișier \textbf{.csv} - setul de date principal.
+        \item Implementarea citirii fișierului .csv. 
+        \item Implementarea împărțirii setului de date principal în subsetul de antrenare și subsetul de validare.
     \end{enumerate}
-    Am avut nevoie de construcțiile de la etapele \ref{FlowDefinition} și \ref{DataInstanceDefinition} pentru a putea înțelege care sunt trăsăturile relevante ce descriu o instanță de date pentru traficul de Netflix, pentru a scrie tipurile de date, în python, necesare pentru memorarea și salvarea valorilor instanțelor de date, deci a setului principal de date.\\
-    Valorile instanțelor de date, ale setului de date principal le-am salvat într-un fișier .csv(etapa \ref{WriteCSV}), după care am făcut împărțirea în subsetul de antrenare și subsetul de validare.\\
-    Proiectul folosește setul de date \textbf{ICSX} din care au fost extrase valorile instanțelor de date, deci setul de date principal, folosite pentru antrenarea și evaluarea modelului cu învățare automată. Acesta este format din diverse tipuri de trafic de rețea, NonVPN și VPN, capturat folosind utilitarul Wireshark, salvat în fișiere tip \textbf{.pcapng} sau \textbf{.pcap}, formatele native Wireshak.\\
+    Proiectul folosește setul de date \textbf{ICSX} din care au fost extrase valorile instanțelor de date(setul de date principal) folosite pentru antrenarea și evaluarea modelului cu învățare automată. Acesta este format din diverse tipuri de trafic de rețea, NonVPN și VPN, capturat folosind utilitarul Wireshark, salvat în fișiere tip \textbf{.pcapng} sau \textbf{.pcap}, formatele native Wireshak.\\
     Fișierele \textbf{.pcapng} sau \textbf{.pcap} conțin pachete de trafic de rețea \textbf{de un singur tip}, numele fișierului indicând tipul traficului de rețea salvat.\\
     Pentru proiectul meu, de interes este traficul de Netflix, aflându-se în următoarele fișiere:
     \begin{itemize}
@@ -111,10 +115,10 @@
             \end{itemize}
     \end{itemize}
 
-    \section{Definiția unui flux de pachete de rețea}
+    \section{Definirea noțiunii de flux(flow) de pachete de trafic de rețea}
         \label{Def:NetworkFlux}
-        În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie să fixez această noțiune pentru a putea defini trăsăturile unei instanțe de date, deci, pentru a putea, extrage instanțe de date și construi setul de date principal.\\
-        Un flux(flow) de pachete de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP). Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
+        În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie de această noțiune pentru a putea construi setul de date principal.\\
+        Un flux(flow) de pachete de trafic de rețea reprezintă o comunicație între două dispozitive dintr-o rețea(Ex: client-server). Un flux(flow) de pachete de rețea conține toate pachetele componente din acea comunicație. Fiecare dispozitiv are asociat un ip unic, un port(pentru transmitere/primire date), iar comunicația se desfășoară folosind un protocol de transport(TCP/UDP). Prin urmare, un flux de pachete de rețea este caracterizat de un cvintuplu ce cuprinde adresele ip și porturile asociate celor două dispozitive de rețea împreună cu protocolul de transport(TCP/UDP):
         \begin{equation}
             \label{Eq:Flux-FormA}
             \color{red}{Flux = \text{(IP\_A, IP\_B, Port\_A, Port\_B, P\_Transp)}}
@@ -207,18 +211,22 @@
         \end{enumerate}
         În concluzie, un flux de pachete de rețea reprezintă totalitatea pachetelor de rețea transmise între două dispozitive, \textbf{numai într-un singur sens}, folosind adresele IP și porturile asociate dispozitivelor împreună cu un protocol de transport(TCP/UDP). Relația (\ref{Eq:Flux-Final}) exprimă această definiție. 
         
-    \section{Trăsăturile fluxurilor de pachete de rețea}
+    \section{Trăsăturile fluxurilor de pachete de trafic de rețea}
         În subcapitolul \ref{Def:NetworkFlux} am detaliat modul cum am definit un flux de pachete de rețea unde am reținut relația  (\ref{Eq:Flux-Final}).\\
         Astăzi, mai mult de 90\% din întreg traficul de rețea este criptat. Asta înseamnă că demersuri precum "Deep Packet Inspecțion"(analiza informației utile a pachetului) sunt inutile pentru că nu putem citi informația utilă din pachet. Din această cauză suntem forțați să luăm în considerare, pentru modelul cu învățare automată, doar trăsături care supraviețuiesc criptării.\\
         Pentru acest proiect am luat în considerare numai trăsăturile relevante pentru identificarea traficului de Netflix, care supraviețuiesc criptării, nu sunt afectate de criptare.\\
-        Trăsăturile asociate fluxurilor de pachete de rețea se împart în două mari categorii:
+        Trăsăturile asociate fluxurilor de pachete de trafic de rețea se împart în două mari categorii:
         \begin{enumerate}
-            \item Trăsături \textbf{\color{red}{intraflux}} - exprimă relații din interiorul unui singur flux.
-            \item Trăsături \textbf{\color{red}{interflux}} - exprimă corelații(legături) între multiple fluxuri distincte. 
+            \item Trăsături \textbf{\color{red}{intra-flux}} - exprimă relații din interiorul unui singur flux.
+            \item Trăsături \textbf{\color{red}{inter-flux}} - exprimă corelații(legături) între multiple fluxuri distincte. 
         \end{enumerate}
-        CRED CA E NEVOIE SA MODIFICI LA LISTAREA PASILOR PE CARE I-AI PARCURS CA SA CONSTRUIESTI SETUL DE DATE. GANDESTE-TE CE TREBUIE SA MODIFICI SI CUM. CRED CA E NEVOIE SA MODIFICI LA CELE 2 DEFINITII pe care le fixezi.
         
-    \section{Anatomia unei instanțe de date}
-        \textbf{\color{red}{Anatomia unei instanțe de date este formată din una sau mai multe trăsături. Fiecare trăsătură, în parte, aduce o informație în plus ce definește instanța de date.}}\\
-        Definirea anatomiei unei instanțe de date înseamnă fixarea trăsăturilor componente. Pentru acest lucru este nevoie de cunoașterea noțiunii de flux de date de rețea.
+    \section{Alegerea trăsăturilor intra-flux}
+        Alegerea trăsăturilor intra-flux este aici.
+
+    \section{Alegerea trăsăturilor inter-flux}
+        Alegerea trăsăturilor inter-flux este aici.
+
+    \section{Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux}
+        Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux este aici.
 \end{document}
