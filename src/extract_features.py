@@ -3,6 +3,7 @@ import numpy as np
 from os.path import exists
 from collections import defaultdict
 from scipy.stats import kurtosis, skew
+from icecream import ic
 
 class extract_flows():
     """
@@ -42,16 +43,21 @@ class extract_flows():
 
         # Keys to this are: ((ip, port), (ip, port), protocol) where (ip, port) are source/destination
         self.__flows = defaultdict(lambda: {
-        'total_packets': 0,
-        'total_bytes': 0,
-        'forward_packets': 0,
-        'forward_bytes': 0,
-        'reverse_packets': 0,
-        'reverse_bytes': 0,
-        'start_time': None,
-        'end_time': None,
-        'packet_sizes': [],
-        'inter_arrival_times': []
+        'flow_total_packets': 0, # total number of packets inside a flow
+        'flow_total_bytes': 0, # size of the whole flow (in bytes) (sum of all package sizes)
+        'flow_forward_packets': 0, # number of forward packets
+        'flow_forward_bytes': 0, # number of forward byes
+        'flow_forward_packets_percentage': 0, # (flow_forward_packets/flow_total_packets) * 100. How much % from the flow_total_packets are flow_forward_packages.
+        'flow_forward_bytes_percentage': 0, # (flow_forward_bytes/flow_total_bytes) * 100. How much % from the flow_total_bytes are flow_forward_bytes.
+        'flow_reversed_packets': 0, # number of reversed packets
+        'flow_reversed_bytes': 0, # number of reversed bytes
+        'flow_reversed_packets_percentage': 0, # (flow_reverse_packets/flow_total_packets) * 100. How much % from the flow_total_packets are flow_reverse_packets.
+        'flow_reversed_bytes_percentage': 0, # (flow_reverse_bytes / flow_total_bytes) * 100. How much % from the flow_total_bytes are flow_reverse_bytes.
+        'flow_start_time': None, # the start time of the flow aka the timestamp of the first packet in the flow
+        'flow_end_time': None, # the end time of the flow aka the timestamp of the last packet in the flow
+        'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
+        'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
+        'flow_inter_arrival_times': [] # list that holds all flow inter arrival times.
     })
 
     def get_flows(self):
@@ -72,6 +78,12 @@ class extract_flows():
 
         self.__reset_flows()
         for packet in self.__packet_list:
+            # packet protocol, size, timestamp.
+            packet_protocol = packet[3]
+            packet_size = len(packet[0])
+            packet_timestamp = float(packet[0].time)
+
+            # canonical key
             #             source_ip     source_port
             src_tuple = (packet[1][0], packet[1][1])
 
@@ -84,37 +96,56 @@ class extract_flows():
             else:
                 endpoint_A = dst_tuple
                 endpoint_B = src_tuple
-            canonical_key = (endpoint_A, endpoint_B)
-            flow_key = canonical_key + (packet[3],)
+            current_canonical_key = (endpoint_A, endpoint_B)
 
+            # packet direction
             # endpoint_A -> endpoint_B: direction forward
             # endpoint_B -> endpoint_A: direction revered
             if src_tuple == endpoint_A and dst_tuple == endpoint_B:
-                direction = 'forward'
+                packet_direction = 'forward'
             elif src_tuple == endpoint_B and dst_tuple == endpoint_A:
-                direction = 'reversed'
+                packet_direction = 'reversed'
 
-            packet_timestamp = float(packet[0].time)
-            packet_size = len(packet[0])
-            current_flow = self.__flows[flow_key]
+            # current_flow_key
+            # ((ip, port) = Endpoint_A, (ip, port) = Endpoint_B, direction, Transport_Protocol)
+            current_flow_key = current_canonical_key + (packet_direction, packet_protocol)
+            # current_flow
+            current_flow = self.__flows[current_flow_key]
 
-            if current_flow['start_time'] is None:
-                current_flow['start_time'] = packet_timestamp
+            # current flow features
+            current_flow['flow_total_packets'] += 1
+            current_flow['flow_total_bytes'] += packet_size
+            if packet_direction == 'forward':
+                current_flow['flow_forward_packets'] += 1
+                current_flow['flow_forward_bytes'] += packet_size
+                # Note: these will be calculated each time a new packet(belonging to the current flow) is found.
+                # You don't need this, you can calculate these, when the flow is complete, so maybe move these lines elsewhere ?
+                current_flow['flow_forward_packets_percentage'] = (current_flow['flow_forward_packets'] / current_flow['flow_total_packets']) * 100
+                current_flow['flow_forward_bytes_percentage'] = (current_flow['flow_forward_bytes'] / current_flow['flow_total_bytes']) * 100
+            elif packet_direction == 'reversed':
+                current_flow['flow_reversed_packets'] += 1
+                current_flow['flow_reversed_bytes'] += packet_size
+                # Note: these will be calculated each time a new packet(belonging to the current flow) is found.
+                # You don't need this, you can calculate these, when the flow is complete, so maybe move these lines elsewhere ?
+                current_flow['flow_reversed_packets_percentage'] = (current_flow['flow_reversed_packets'] / current_flow['flow_total_packets']) * 100
+                current_flow['flow_reversed_bytes_percentage'] = (current_flow['flow_reversed_bytes'] / current_flow['flow_total_bytes']) * 100
+            else:
+                raise Exception("Packet direction is not forward/reversed. This should not happen!")
 
-            if current_flow['end_time'] is not None:
-                inter_arrival_time = packet_timestamp - current_flow['end_time']
-                current_flow['inter_arrival_times'].append(inter_arrival_time)
-
-            current_flow['end_time'] = packet_timestamp
-            current_flow['total_packets'] += 1
-            current_flow['total_bytes'] += packet_size
-            current_flow['packet_sizes'].append(packet_size)
-            if direction == 'forward':
-                current_flow['forward_packets'] += 1
-                current_flow['forward_bytes'] += packet_size
-            elif direction == 'reversed':
-                current_flow['reverse_packets'] += 1
-                current_flow['reverse_bytes'] += packet_size
+            # Current packet IS the first packet of the flow
+            if current_flow['flow_start_time'] is None:
+                current_flow['flow_start_time'] = packet_timestamp
+            # Current Packet is NOT the last packet of the flow - calculate IAT's
+            if current_flow['flow_end_time'] is not None:
+                inter_arrival_time = packet_timestamp - current_flow['flow_end_time']
+                current_flow['flow_inter_arrival_times'].append(inter_arrival_time)
+            # ASSUMING the current packet is the last packet of the flow.
+            # That is until i can find another one.
+            current_flow['flow_end_time'] = packet_timestamp
+            current_flow['flow_packet_sizes'].append(packet_size)
+            # Note: current_flow['flow_duration'] will be calculated each time a new packet(belonging to the current flow) is found.
+            # You don't need this, you can calculate this when the flow is complete, so maybe move this line elsewhere ?
+            current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
 class extract_features():
