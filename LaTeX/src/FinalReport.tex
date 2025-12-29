@@ -237,24 +237,32 @@
         \end{enumerate}
     
     \section{Alegerea trăsăturilor intra-flux}
-        Aceste tipuri de trăsături exprimă relațiile din interiorul unui singur flux. Sunt mai simple față de trăsăturile inter-flux. Trăsăturile prezentate aici le-am ales pentru proiect și le-am folosit în cod.\\
-        Încep prin a puncta trăsături cu caracter general(loose features):
-        \begin{itemize}
-            \item \textbf{Numărul total de pachete din flux} - reprezintă câte pachete se află într-un flux.
-            \item \textbf{Dimensiunea, în octeți(bytes), a unui flux} - reprezintă suma dimensiunilor, în octeți(bytes), pachetelor din flux.
-            \item \textbf{Sensul de transmitere al pachetului} - reprezintă sensul de transmisie al pachetului, se referă la parametrul \textbf{direction} al relației \ref{Eq:Flux-Final}:
+        Aceste tipuri de trăsături exprimă relațiile din interiorul unui singur flux. Sunt mai simple față de trăsăturile inter-flux. Trăsăturile prezentate aici le-am folosit în cod.\\
+        Am ales dintre mai multe tipuri de trăsături:
+        \begin{enumerate}
+            \item \label{Flow_Features:Loose} Trăsături cu caracter general(loose features):
                 \begin{itemize}
-                    \item \textbf{Numărul total de pachete transmise în sensul $A \rightarrow B$} - reprezintă toate pachete transmise de la endpoint A către endpoint B.
-                    \item \textbf{Dimensiunea totală, în octeți(bytes), transmisă de la $A \rightarrow B$} - reprezintă suma totală a dimensiunilor pachetelor transmise de la endpoint A la endpoint B. Modelează cantitatea de trafic de rețea transmisă de la endpoint A la endpoint B.
-                    \item \textbf{Numărul total de pachete transmise în sensul $B \rightarrow A$} - reprezintă toate pachete transmise de la endpoint B către endpoint A.
-                    \item \textbf{Dimensiunea totală, în octeți(bytes), transmisă de la $B \rightarrow A$} - reprezintă suma totală a dimensiunilor pachetelor transmise de la endpoint B la endpoint A. Modelează cantitatea de trafic de rețea transmisă de la endpoint B la endpoint A.
-                    \item \textbf{ Procentul pachetelor transmise $A \rightarrow B$} - reprezintă procentul(din numărul total) de pachete transmis de la endpoint A către endpoint B. Se calculează ca raportul dintre numărului de pachete $A \rightarrow B$ și numărul total de pachete înmulțit cu 100. 
-                    \item \textbf{ Procentul pachetelor transmise $B \rightarrow A$} - reprezintă procentul(din numărul total) de pachete transmis de la endpoint B către endpoint A. Se calculează ca raportul dintre numărului de pachete $B \rightarrow A$ și numărul total de pachete înmulțit cu 100.
-                    \item \textbf{Procentul cantității de trafic transmise $A \rightarrow B$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint A către endpoint B. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $A \rightarrow $B) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
-                    \item \textbf{Procentul cantității de trafic transmise $B \rightarrow A$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint B către endpoint A. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $B \rightarrow $A) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
+                    \item \textbf{Numărul total de pachete din flux} - reprezintă câte pachete se află într-un flux.
+                    \item \textbf{Dimensiunea, în octeți(bytes), a unui flux} - reprezintă suma dimensiunilor, în octeți(bytes), pachetelor din flux.
+                    \item \textbf{Sensul de transmitere al pachetului} - reprezintă sensul de transmisie al pachetului, se referă la parametrul \textbf{direction} al relației \ref{Eq:Flux-Final}:
+                        \begin{itemize}
+                            \item \textbf{Numărul total de pachete transmise în sensul $A \rightarrow B$} - reprezintă toate pachete transmise de la endpoint A către endpoint B.
+                            \item \textbf{Dimensiunea totală, în octeți(bytes), transmisă de la $A \rightarrow B$} - reprezintă suma totală a dimensiunilor pachetelor transmise de la endpoint A la endpoint B. Modelează cantitatea de trafic de rețea transmisă de la endpoint A la endpoint B.
+                            \item \textbf{Numărul total de pachete transmise în sensul $B \rightarrow A$} - reprezintă toate pachete transmise de la endpoint B către endpoint A.
+                            \item \textbf{Dimensiunea totală, în octeți(bytes), transmisă de la $B \rightarrow A$} - reprezintă suma totală a dimensiunilor pachetelor transmise de la endpoint B la endpoint A. Modelează cantitatea de trafic de rețea transmisă de la endpoint B la endpoint A.
+                            \item \textbf{ Procentul pachetelor transmise $A \rightarrow B$} - reprezintă procentul(din numărul total) de pachete transmis de la endpoint A către endpoint B. Se calculează ca raportul dintre numărului de pachete $A \rightarrow B$ și numărul total de pachete înmulțit cu 100. 
+                            \item \textbf{ Procentul pachetelor transmise $B \rightarrow A$} - reprezintă procentul(din numărul total) de pachete transmis de la endpoint B către endpoint A. Se calculează ca raportul dintre numărului de pachete $B \rightarrow A$ și numărul total de pachete înmulțit cu 100.
+                            \item \textbf{Procentul cantității de trafic transmise $A \rightarrow B$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint A către endpoint B. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $A \rightarrow $B) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
+                            \item \textbf{Procentul cantității de trafic transmise $B \rightarrow A$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint B către endpoint A. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $B \rightarrow $A) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
+                        \end{itemize}
                 \end{itemize}
-        \end{itemize}
-        Trăsăturile legate de sens au rolul de a evidenția asimetria traficului, traficul de Netflix fiind puternic asimetric, dominant $server \rightarrow client$.
+                Trăsăturile legate de sens au rolul de a evidenția asimetria traficului, traficul de Netflix fiind puternic asimetric, dominant $server \rightarrow client$.
+            \item \label{Flow_Features:Time-Based} Trăsături bazate pe secvențe de timp:\\ 
+                \begin{itemize}
+                    \item \textbf{Durata totală a fluxului} - reprezintă durata unui singur flux(cât timp durează un flux). Se măsoară în secunde și se calculează ca diferența de timp scursă dintre momentul de timp al transmisiei ultimului pachet al fluxului și momentul de timp al transmisiei primului pachet al fluxului.
+                    \item \textbf{Timpii de sosire între pachete - inter-arrival times (IAT)} - reprezintă diferențele de timp dintre transmisiile pachetelor consecutive. Acești timp pun în evidență cadența de transmisie, relevantă pentru traficul de Netflix, se măsoară în secunde, se calculează ca diferența de timp dintre momentul transmiterii pachetului curent și momentul transmiterii pachetului anterior, pentru toate pachetele consecutive din flux.
+                \end{itemize}
+        \end{enumerate}
 
     \section{Alegerea trăsăturilor inter-flux}
         Alegerea trăsăturilor inter-flux este aici.
