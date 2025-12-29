@@ -1,3 +1,5 @@
+from wsgiref.validate import header_re
+
 import pandas as pd
 import numpy as np
 from os.path import exists
@@ -113,39 +115,36 @@ class extract_flows():
             current_flow = self.__flows[current_flow_key]
 
             # current flow features
+            # flow total packets and total bytes
             current_flow['flow_total_packets'] += 1
             current_flow['flow_total_bytes'] += packet_size
+
+            # flow packets sizez
+            current_flow['flow_packet_sizes'].append(packet_size)
+
+            # flow forward/reversed packets and bytes
             if packet_direction == 'forward':
                 current_flow['flow_forward_packets'] += 1
                 current_flow['flow_forward_bytes'] += packet_size
-                # Note: these will be calculated each time a new packet(belonging to the current flow) is found.
-                # You don't need this, you can calculate these, when the flow is complete, so maybe move these lines elsewhere ?
-                current_flow['flow_forward_packets_percentage'] = (current_flow['flow_forward_packets'] / current_flow['flow_total_packets']) * 100
-                current_flow['flow_forward_bytes_percentage'] = (current_flow['flow_forward_bytes'] / current_flow['flow_total_bytes']) * 100
             elif packet_direction == 'reversed':
                 current_flow['flow_reversed_packets'] += 1
                 current_flow['flow_reversed_bytes'] += packet_size
-                # Note: these will be calculated each time a new packet(belonging to the current flow) is found.
-                # You don't need this, you can calculate these, when the flow is complete, so maybe move these lines elsewhere ?
-                current_flow['flow_reversed_packets_percentage'] = (current_flow['flow_reversed_packets'] / current_flow['flow_total_packets']) * 100
-                current_flow['flow_reversed_bytes_percentage'] = (current_flow['flow_reversed_bytes'] / current_flow['flow_total_bytes']) * 100
             else:
                 raise Exception("Packet direction is not forward/reversed. This should not happen!")
 
+            # flow start time and inter_arrival_times.
             # Current packet IS the first packet of the flow
             if current_flow['flow_start_time'] is None:
                 current_flow['flow_start_time'] = packet_timestamp
-            # Current Packet is NOT the last packet of the flow - calculate IAT's
+            # Current Packet is NOT the first packet of the flow, calculate IAT
             if current_flow['flow_end_time'] is not None:
+                #                    time_of_current_packet       time_of_previous_packet
                 inter_arrival_time = packet_timestamp - current_flow['flow_end_time']
                 current_flow['flow_inter_arrival_times'].append(inter_arrival_time)
-            # ASSUMING the current packet is the last packet of the flow.
-            # That is until i can find another one.
+
+            # The current packet is always the last packet of the flow, until a new packet, belonging to the current flow, is found(this is done by the flow key).
             current_flow['flow_end_time'] = packet_timestamp
-            current_flow['flow_packet_sizes'].append(packet_size)
-            # Note: current_flow['flow_duration'] will be calculated each time a new packet(belonging to the current flow) is found.
-            # You don't need this, you can calculate this when the flow is complete, so maybe move this line elsewhere ?
-            current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
+
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
 class extract_features():
@@ -158,38 +157,55 @@ class extract_features():
         :param flows: Network flows extracted from a single pcap/pcapng file(a single moment of capture).
         :param csv_file: path and name of the csv file where the features will be written.
         """
-
+        # internal variables
         self.__flows = flows
         self.__csv_file = csv_file
 
         # unpack self.__flows and extract features.
         # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
         # each flow_data instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
-        for key, flow_data in flows.items():
+        for key, flow_data in self.__flows.items():
+            current_flow= self.__flows[key]
+            current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
+
+            # stuff that still needs to be calculated for the current flow. I put them here because there is less compute effort that to calculate in extract_flows.
+            # flow forward/reversed packets percentage and bytes percentage.
+            if current_flow_direction == "forward":
+                current_flow['flow_forward_packets_percentage'] = (current_flow['flow_forward_packets'] / current_flow['flow_total_packets']) * 100
+                current_flow['flow_forward_bytes_percentage'] = (current_flow['flow_forward_bytes'] / current_flow['flow_total_bytes']) * 100
+            elif current_flow_direction == "reversed":
+                current_flow['flow_reversed_packets_percentage'] = (current_flow['flow_reversed_packets'] / current_flow['flow_total_packets']) * 100
+                current_flow['flow_reversed_bytes_percentage'] = (current_flow['flow_reversed_bytes'] / current_flow['flow_total_bytes']) * 100
+            else:
+                raise Exception("Flow direction is not forward/reversed. This should not happen!")
+
+            # flow duration
+            current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
+
             # reset the features for a single PCAP/PCAPNG file to their default values
             self.__reset_features()
 
-            # Extract flow ip, port, protocol
-            self.__extract_flow_ip_port_proto(key)
-
-            # Extract flow duratioj
-            self.__extract_flow_duration(flow_data)
-
-            # extract flow total packets
-            self.__features['total_packets'] = flow_data['total_packets']
-
-            # extract flow total bytes
-            self.__features['total_bytes'] =  flow_data['total_bytes']
-
-            # Extract flow packet statistics
-            self.__extract_flow_packet_statistics(flow_data)
-
-            # Extract flow interarrival time statistics
-            self.__extract_flow_iat(flow_data)
-
-            # Write model features to csv (for a single network flow)
-            # One data instance(one line) in the csv represents features extracted from a single network flow.
-            self.__write_to_csv()
+            # # Extract flow ip, port, protocol
+            # self.__extract_flow_ip_port_proto(key)
+            #
+            # # Extract flow duratioj
+            # self.__extract_flow_duration(flow_data)
+            #
+            # # extract flow total packets
+            # self.__features['total_packets'] = flow_data['total_packets']
+            #
+            # # extract flow total bytes
+            # self.__features['total_bytes'] =  flow_data['total_bytes']
+            #
+            # # Extract flow packet statistics
+            # self.__extract_flow_packet_statistics(flow_data)
+            #
+            # # Extract flow interarrival time statistics
+            # self.__extract_flow_iat(flow_data)
+            #
+            # # Write model features to csv (for a single network flow)
+            # # One data instance(one line) in the csv represents features extracted from a single network flow.
+            # self.__write_to_csv()
 
     def __reset_features(self):
         """
@@ -198,24 +214,33 @@ class extract_features():
         self.features reprezents a data instance, a line in csv_file.
         """
 
+       #  self.__features = {
+       #      'src_ip': '',
+       #      'src_port': 0,
+       #      'dst_ip': '',
+       #      'dst_port': 0,
+       #      'protocol': '',
+       #      'flow_duration_sec': 0,
+       #      'total_packets': 0,
+       #      'total_bytes': 0,
+       #      'avg_pkt_size': 0,
+       #      'std_pkt_size': 0,
+       #      'min_pkt_size': 0,
+       #      'max_pkt_size': 0,
+       #      'avg_inter_arrival_time': 0.0,
+       #      'std_inter_arrival_time': 0.0,
+       #      'min_inter_arrival_time': 0.0,
+       #      'max_inter_arrival_time': 0.0
+       # }
         self.__features = {
-            'src_ip': '',
-            'src_port': 0,
-            'dst_ip': '',
-            'dst_port': 0,
-            'protocol': '',
-            'flow_duration_sec': 0,
-            'total_packets': 0,
-            'total_bytes': 0,
-            'avg_pkt_size': 0,
-            'std_pkt_size': 0,
-            'min_pkt_size': 0,
-            'max_pkt_size': 0,
-            'avg_inter_arrival_time': 0.0,
-            'std_inter_arrival_time': 0.0,
-            'min_inter_arrival_time': 0.0,
-            'max_inter_arrival_time': 0.0
-       }
+            'flow_id': 0,
+            'ip1': None,
+            'port1': None,
+            'ip2': None,
+            'port2': None,
+            'flow_protocol': None,
+            'flow_duration': 0,
+        }
 
     def __write_to_csv(self):
         """
