@@ -58,7 +58,15 @@ class extract_flows():
         'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
         'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
         'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
-        'flow_inter_arrival_times': [] # list that holds all flow inter arrival times.
+        'flow_inter_arrival_times': [], # list that holds all flow inter arrival times.
+        'flow_active_times': [], # the periods of time where network activity exists, based on a threshold
+        'flow_idle_times': [], # the periods of time where there is no network activity/very low network activity, based on a threshold
+        'flow_active-idle_times_threshold': 1, # threshold, in seconds, for calculating active and idle times
+        'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
+        'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
+        'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
+        'flow_switch_inactive-active': 0, # the number of passes from inactive to active periods of time
+        'flow_switch_ration': 0 # ration between flow_switch_inactive-active / flow_switch_active-inactive.
     })
 
     def get_flows(self):
