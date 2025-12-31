@@ -1,5 +1,3 @@
-from wsgiref.validate import header_re
-
 import pandas as pd
 import numpy as np
 from os.path import exists
@@ -56,9 +54,10 @@ class extract_flows():
         'flow_reversed_packets_percentage': 0, # (flow_reverse_packets/flow_total_packets) * 100. How much % from the flow_total_packets are flow_reverse_packets.
         'flow_reversed_bytes_percentage': 0, # (flow_reverse_bytes / flow_total_bytes) * 100. How much % from the flow_total_bytes are flow_reverse_bytes.
         'flow_start_time': None, # the start time of the flow aka the timestamp of the first packet in the flow
-        'flow_end_time': None, # the end time of the flow aka the timestamp of the last packet in the flow
+        'flow_end_time': 0, # the end time of the flow aka the timestamp of the last packet in the flow
         'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
         'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
+        'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
         'flow_inter_arrival_times': [] # list that holds all flow inter arrival times.
     })
 
@@ -119,7 +118,7 @@ class extract_flows():
             current_flow['flow_total_packets'] += 1
             current_flow['flow_total_bytes'] += packet_size
 
-            # flow packets sizez
+            # flow packets sizes
             current_flow['flow_packet_sizes'].append(packet_size)
 
             # flow forward/reversed packets and bytes
@@ -133,16 +132,23 @@ class extract_flows():
                 raise Exception("Packet direction is not forward/reversed. This should not happen!")
 
             # flow start time and inter_arrival_times.
-            # Current packet IS the first packet of the flow
+            # Current packet IS the first packet of the flow, found the beginning of the flow.
             if current_flow['flow_start_time'] is None:
                 current_flow['flow_start_time'] = packet_timestamp
-            # Current Packet is NOT the first packet of the flow, calculate IAT
-            if current_flow['flow_end_time'] is not None:
+            else:
+                # current packet IS NOT the first one in the flow(NOT the beginning of the flow).
+                # Calculate relative time from the beginning of the flow(first packet) to the current packet
+                relative_time = packet_timestamp - current_flow['flow_start_time']
+                current_flow['flow_relative_times'].append(relative_time)
+
+                # Calculate inter arrival time between the current packet and the previous one(there is a previous one because the current packet is not the first packet).
                 #                    time_of_current_packet       time_of_previous_packet
-                inter_arrival_time = packet_timestamp - current_flow['flow_end_time']
+                inter_arrival_time = packet_timestamp - current_flow['flow_end_time'] # here, current_flow[flow_end_time] is the timestamp of the previous packet of current_flow. At next step current_flow['flow_end_time] will be updated with the timestamp of the current packet.
                 current_flow['flow_inter_arrival_times'].append(inter_arrival_time)
 
-            # The current packet is always the last packet of the flow, until a new packet, belonging to the current flow, is found(this is done by the flow key).
+            # leave this here so that IAT's can be calculated correctly.
+            # A new packet in the current flow is found based on current_flow_key.
+            # The current packet is the last packet found belonging to the current flow.
             current_flow['flow_end_time'] = packet_timestamp
 
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
