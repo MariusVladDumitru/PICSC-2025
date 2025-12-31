@@ -5,6 +5,7 @@
 \usepackage{hyperref} % used for adding URL's
 \usepackage{amsmath} % used for writing and numbering math/pseudomath formulas
 \usepackage{listings} % for source code citing
+\usepackage{algpseudocode} % for writing pseudocode.
 
 %configs
 \setcounter{secnumdepth}{3} %depth
@@ -85,14 +86,14 @@
     Consumatorii nu au acces la fișierele audio-video, nu le pot descărca, conținutul lor este livrat, în timp real, către dispozitivele consumatorilor, prin trafic de rețea. Astfel, informația utilă a pachetelor (payload-ul) este: conținut audio-video, subtitrare, metadate, etc. Din păcate acest payload este criptat, nu îl putem citi, de aceea trebuie să ne concentrăm pe alte aspecte ale traficului de rețea, înafară de payload.\\
     Câteva aspecte importante ale traficului de Netflix, înafară de payload ar fi:
     \begin{itemize}
-        \item \textbf{Multiple conexiuni paralele} - Între client și serverul Netflix se creează multiple conexiuni paralele: o conexiune pentru video, altă conexiune pentru audio, altă conexiune pentru subtitrări(într-o limbă aleasă), altă conexiune pentru metadate, etc.
-        \item \textbf{Cantitatea de trafic este puternic disproporționată} - Clientul se conectează la Netflix și cere să se uite la un anumit material(ex: film). Astfel, într-un timp scurt, clientul transmite către server o cantitate mică de trafic. Serverul Netflix răspunde cu una sau mai multe conexiuni prin care livrează materialul audio-video, conexiuni pentru metatate, conexiuni pentru subtitrare, etc., până când se termină materialul audio-video(se termină filmul), se pierde conexiunea sau clientul pune pauză. Astfel serverul trimite către client foarte mult trafic de rețea, mult mai mare față de cantitatea de trafic transmis client-server. Deci cantitatea de trafic client-server este mică, iar cantitatea de trafic server-client este foarte mare, rezultând o disproporție dominantă, de aici și asimetria.
-        \item \textbf{Sensul traficului este puternic disproporționat} - Deoarece există mult mai multă cantitate de trafic server-client decât client-server, sensul comunicației este dominant server-client, deci și o asimetrie a sensului conexiunii.
-        \item \textbf{Trafic în rafale(bursty)} - Cadența înseamnă numărul de pachete transmise în unitatea de timp sau durata de timp dintre două pachete consecutive.\\
+        \item \textbf{Multiple conexiuni paralele} $\rightarrow$ Între client și serverul Netflix se creează multiple conexiuni paralele: o conexiune pentru video, altă conexiune pentru audio, altă conexiune pentru subtitrări(într-o limbă aleasă), altă conexiune pentru metadate, etc.
+        \item \textbf{Cantitatea de trafic este puternic disproporționată} $\rightarrow$ Clientul se conectează la Netflix și cere să se uite la un anumit material(ex: film). Astfel, într-un timp scurt, clientul transmite către server o cantitate mică de trafic. Serverul Netflix răspunde cu una sau mai multe conexiuni prin care livrează materialul audio-video, conexiuni pentru metatate, conexiuni pentru subtitrare, etc., până când se termină materialul audio-video(se termină filmul), se pierde conexiunea sau clientul pune pauză. Astfel serverul trimite către client foarte mult trafic de rețea, mult mai mare față de cantitatea de trafic transmis client-server. Deci cantitatea de trafic client-server este mică, iar cantitatea de trafic server-client este foarte mare, rezultând o disproporție dominantă, de aici și asimetria.
+        \item \textbf{Sensul traficului este puternic disproporționat} $\rightarrow$ Deoarece există mult mai multă cantitate de trafic server-client decât client-server, sensul comunicației este dominant server-client, deci și o asimetrie a sensului conexiunii.
+        \item \textbf{Trafic în rafale(bursty)} $\rightarrow$ Cadența înseamnă numărul de pachete transmise în unitatea de timp sau durata de timp dintre două pachete consecutive.\\
         Netflix împarte materialul audio-video în segmente, acestea fiind transmise individual către client.\\
         Inițial, înainte ca player-ul să înceapă afișarea materialului audio-video, se face buffering, adică, folosind o cadență mare, este transmis primul segment al materialului până când se umple buffer-ul intern al player-ului, apoi începe vizualizarea(este nevoie de umplerea buffer-ului intern pentru o vizualizare cursivă, fără întreruperi). După urmează o mică pauză(cadența scade), apoi se transmite următorul segment(cadența crește) și tot așa până la final.
-        \item \textbf{Predominant protocolul TCP} - ce-a mai mare parte a conexiunilor folosesc protocolul TCP.
-        \item \textbf{Asimetrie legată de dimensiunea pachetelor} - Sunt foarte multe pachete de dimensiuni mari(conținut audio-video) și puține pachete de dimensiuni mici.
+        \item \textbf{Predominant protocolul TCP} $\rightarrow$ ce-a mai mare parte a conexiunilor folosesc protocolul TCP.
+        \item \textbf{Asimetrie legată de dimensiunea pachetelor} $\rightarrow$ Sunt foarte multe pachete de dimensiuni mari(conținut audio-video) și puține pachete de dimensiuni mici.
     \end{itemize}
     
 \chapter{Construcția setului de date}
@@ -154,14 +155,14 @@
         Relația (\ref{Eq:Flux-FormC}) - pune în valoare dispozitivele din rețea între care se realizează comunicația împreună cu protocolul de transport.\\
         Explicitarea relațiilor (\ref{Eq:Flux-FormA}), (\ref{Eq:Flux-FormB}), (\ref{Eq:Flux-FormC}):
         \begin{itemize}
-            \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
-            \item \textbf{Endpoint\_A = (IP\_A, Port\_A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_A} - adresa IP a dispozitivului Endpoint\_A.
-            \item \textbf{P\_A} - portul dispozitivului Endpoint\_A.
-            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_B} - adresa IP a dispozitivului Endpoint\_B.
-            \item \textbf{P\_B} - portul dispozitivului Endpoint\_B.
-            \item \textbf{P\_Transp} - protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
+            \item \textbf{Flux} $\rightarrow$ tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
+            \item \textbf{Endpoint\_A = (IP\_A, Port\_A)} $\rightarrow$ primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_A} $\rightarrow$ adresa IP a dispozitivului Endpoint\_A.
+            \item \textbf{P\_A} $\rightarrow$ portul dispozitivului Endpoint\_A.
+            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} $\rightarrow$ al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_B} $\rightarrow$ adresa IP a dispozitivului Endpoint\_B.
+            \item \textbf{P\_B} $\rightarrow$ portul dispozitivului Endpoint\_B.
+            \item \textbf{P\_Transp} $\rightarrow$ protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
@@ -177,19 +178,19 @@
             \color{red}{Flux = \text{((IP\_A, P\_A), (IP\_B, P\_B), direction, P\_Transp)}}
         \end{equation} unde:
         \begin{itemize}
-            \item \textbf{Flux} - tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
-            \item \textbf{Endpoint\_A = (IP\_A, P\_A)} - primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_A} - adresa IP a dispozitivului Endpoint\_A.
-            \item \textbf{P\_A} - portul dispozitivului Endpoint\_A.
-            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} - al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
-            \item \textbf{IP\_B} - adresa IP a dispozitivului Endpoint\_B.
-            \item \textbf{P\_B} - portul dispozitivului Endpoint\_B.
-            \item \textbf{direction} - sensul comunicației dintre Endpoint\_A și Endpoint\_B pentru un flux de pachete de rețea. Poate avea două valori:
+            \item \textbf{Flux} $\rightarrow$ tuplu ce caracterizează un flux de pachete de rețea. Un flux de pachete de rețea conține toate pachetele care au în comun aceeași valoare a structurii de tuplu.
+            \item \textbf{Endpoint\_A = (IP\_A, P\_A)} $\rightarrow$ primul dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_A} $\rightarrow$ adresa IP a dispozitivului Endpoint\_A.
+            \item \textbf{P\_A} $\rightarrow$ portul dispozitivului Endpoint\_A.
+            \item \textbf{Endpoit\_B = (IP\_B, P\_B)} $\rightarrow$ al doilea dispozitiv implicat în comunicația de rețea. Este definit ca un tuplu cu două componente.
+            \item \textbf{IP\_B} $\rightarrow$ adresa IP a dispozitivului Endpoint\_B.
+            \item \textbf{P\_B} $\rightarrow$ portul dispozitivului Endpoint\_B.
+            \item \textbf{direction} $\rightarrow$ sensul comunicației dintre Endpoint\_A și Endpoint\_B pentru un flux de pachete de rețea. Poate avea două valori:
                 \begin{itemize}
                     \item \textbf{direction = "forward"} . Sensul de comunicație "înainte".
                     \item \textbf{direction = "reversed"} . Sensul de comunicație "înapoi".
                 \end{itemize}
-            \item \textbf{P\_Transp} - protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
+            \item \textbf{P\_Transp} $\rightarrow$ protocolul de transport al comunicației. Uzual este \textbf{TCP} sau \textbf{UDP}.
         \end{itemize}
         \underline{\textbf{Observații:}}
         \begin{enumerate}
@@ -242,8 +243,39 @@
         \begin{enumerate}
             \item \label{Flow_Features:Loose} Trăsături cu caracter general(loose features):
                 \begin{itemize}
-                    \item \textbf{Numărul total de pachete din flux} - reprezintă câte pachete se află într-un flux.
-                    \item \textbf{Dimensiunea, în octeți(bytes), a unui flux} - reprezintă suma dimensiunilor, în octeți(bytes), pachetelor din flux.
+                    \item \textbf{Numărul total de pachete din flux} $\rightarrow$ reprezintă câte pachete se află într-un flux.
+                    \item \textbf{Dimensiunea, în octeți(bytes), a unui flux} $\rightarrow$ reprezintă suma dimensiunilor, în octeți(bytes), pachetelor din flux.
+                \end{itemize}
+            \item \label{Flow_Features:Time-Based} Trăsături bazate pe secvențe de timp:\\ 
+                \begin{itemize}
+                    \item \textbf{Durata totală a fluxului} $\rightarrow$ reprezintă durata unui singur flux(cât timp durează un flux). Se măsoară în secunde și se calculează ca diferența de timp scursă dintre momentul de timp al transmisiei ultimului pachet al fluxului și momentul de timp al transmisiei primului pachet al fluxului.
+                    \item \textbf{Timpii de sosire între pachete - inter-arrival times (IAT)} $\rightarrow$ reprezintă diferențele de timp dintre transmisiile pachetelor consecutive. Acești timp pun în evidență cadența de transmisie, relevantă pentru traficul de Netflix, se măsoară în secunde, se calculează ca diferența de timp dintre momentul transmiterii pachetului curent și momentul transmiterii pachetului anterior, pentru toate pachetele consecutive din flux.
+                    \item \textbf{Timpi relativi de sosire ai pachetelor - relative times} $\rightarrow$ reprezintă timpul scurs(diferența de timp) dintre pachetul curent și începutul fluxului(primul pachet al fluxului). Se măsoară în secunde, și ei scot în evidență cadența de transmisie ale pachetelor. Timpi mici înseamnă cadență mare, iar timpi mari înseamnă cadență mică.
+                    \item \textbf{Timpii de activitate - active times} $\rightarrow$ reprezintă duratele de timp continue în care există activitate de rețea(se transmit pachete). Se măsoară în secunde, les. Se calculează folosind un prag ales și IAT-urile.
+                    \item \textbf {Timpii de inactivitate - idle times} $\rightarrow$ reprezintă duratele de timp continue în care nu există activitate(nu se transmit pachete sau se transmit o cantitate neglijabilă de pachete). Se calculează folosind un prag ales si IAT-urile.
+                    \item \textbf{Procentul timpilor de activitate} $\rightarrow$ reprezintă raportul dintre suma timpilor de activitate și durata totală a unui flux înmulțit cu 100. Arată procentul în care există activitate de rețea din durata totală a unui flux.
+                    \item \textbf{Procentul timpilor de inactivitate} $\rightarrow$ reprezintă raportul dintre suma timpilor de inactivitate și durata totală a unui flux înmulțit cu 100. Arată procentul în care există inactivitate de rețea din durata totală a unui flux.
+                    \item \textbf{Numărul comutărilor între timpii active - inactive} $\rightarrow$ reprezintă numărul de treceri de la perioadă de activitate la perioadă de inactivitate.
+                    \item \textbf {Numărul comutărilor între timpii inactive - active} $\rightarrow$ reprezintă numărul de trecere de la perioadă de inactivitate la perioadă de activitate.
+                    \item \textbf {Raportul comutărilor} $\rightarrow$ reprezintă raportul dintre numărul comutărilor inactive-active și numărul comutărilor active-inactive.
+                \end{itemize}
+                Algoritm de calcul timpii active și inactive:\\
+                \begin{algorithmic}[1] 
+                    RAMAS AICI BOSS.
+                    Inițializez variabilele interne:
+                    \lstinline[language=Python]{current_active_timeframe = 0} $\rightarrow$ timpul activ curent.\\
+                    \lstinline[language=Python]{current_inactive_timeframe = 0} $\rightarrow$ timpul inactiv curent.\\
+                    \lstinline[language=Python]{switches_active-inactive = 0} $\rightarrow$ numărul de comutări $timp\ activ \rightarrow timp\ inactiv$.\\
+                    \lstinline[language=Python]{switches_inactive-active = 0} $\rightarrow$ numărul de comutări $timp\ inactiv \rightarrow timp\ activ$.\\        
+                    Consider că, inițial, mă aflu într-o perioadă de inactivitate(nu sa transmis încă primul pachet).\\
+                    Baleez IAT-urile:\\
+                    Pentru IAT-ul curent:\\
+                    Dacă $IAT-ul\ curent \leq pragul\ stabilit$, atunci\\
+                    Am 
+                    Dacă IAT-ul\ curent \textgreater pragul\ stabilit, atunci:\\
+                \end{algorithmic}
+            \item \label{Flow_Features:Behaviour-Based} Trăsături bazate pe comportament:
+                \begin{itemize}
                     \item \textbf{Sensul de transmitere al pachetului} - reprezintă sensul de transmisie al pachetului, se referă la parametrul \textbf{direction} al relației \ref{Eq:Flux-Final}:
                         \begin{itemize}
                             \item \textbf{Numărul total de pachete transmise în sensul $A \rightarrow B$} - reprezintă toate pachete transmise de la endpoint A către endpoint B.
@@ -255,18 +287,14 @@
                             \item \textbf{Procentul cantității de trafic transmise $A \rightarrow B$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint A către endpoint B. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $A \rightarrow $B) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
                             \item \textbf{Procentul cantității de trafic transmise $B \rightarrow A$} - reprezintă procentul(din cantitatea totală) de trafic de rețea (suma dimensiunilor pachetelor) transmisă de la endpoint B către endpoint A. Se calculează ca raportul dintre cantitatea de trafic(suma dimensiunilor pachetelor $B \rightarrow $A) și cantitatea totală de trafic(suma dimensiunilor tuturor pachetelor din flux) înmulțit cu 100. 
                         \end{itemize}
-                \end{itemize}
-                Trăsăturile legate de sens au rolul de a evidenția asimetria traficului, traficul de Netflix fiind puternic asimetric, dominant $server \rightarrow client$.
-            \item \label{Flow_Features:Time-Based} Trăsături bazate pe secvențe de timp:\\ 
-                \begin{itemize}
-                    \item \textbf{Durata totală a fluxului} - reprezintă durata unui singur flux(cât timp durează un flux). Se măsoară în secunde și se calculează ca diferența de timp scursă dintre momentul de timp al transmisiei ultimului pachet al fluxului și momentul de timp al transmisiei primului pachet al fluxului.
-                    \item \textbf{Timpii de sosire între pachete - inter-arrival times (IAT)} - reprezintă diferențele de timp dintre transmisiile pachetelor consecutive. Acești timp pun în evidență cadența de transmisie, relevantă pentru traficul de Netflix, se măsoară în secunde, se calculează ca diferența de timp dintre momentul transmiterii pachetului curent și momentul transmiterii pachetului anterior, pentru toate pachetele consecutive din flux.
+                    Trăsăturile legate de sens au rolul de a evidenția asimetria traficului, traficul de Netflix fiind puternic asimetric, dominant $server \rightarrow client$.
                 \end{itemize}
         \end{enumerate}
 
     \section{Alegerea trăsăturilor inter-flux}
         Alegerea trăsăturilor inter-flux este aici.
-        Numarul de fluxuri distincte - un indicator al mai multor conexiuni dintre acelasi server si mai multi clienti deci a mai multor conexiuni paralele. Util pentru identificarea traficului de Netflix. Cu cat este mai mare cu atat am mai multe conexiuni paralele.
+        Numarul de fluxuri distincte - un indicator al mai multor conexiuni dintre acelasi server si mai multi clienti deci a mai multor conexiuni paralele. Util pentru identificarea traficului de Netflix. Cu cat este mai mare cu atat am mai multe conexiuni paralele.\\
+        Aici pot menționa diferențele - delta-urile de timp dintre fluxuri aka cand se termina un flux și cand incepe următorul.
         
     \section{Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux}
         Alegerea trăsăturilor unei instanțe de date pe baza trăsăturilor intra-flux și inter-flux este aici.
