@@ -197,39 +197,52 @@ class extract_features():
             # flow duration
             current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
 
-            # current flow active/ide times
-            # At the beginning, no packet was sent.
-            current_time_period = 'inactive' # active / inactive.
-            current_active_time = 0
-            current_inactive_time = 0
-            switches_active_inactive = 0
-            switches_inactive_active = 0
-            for current_IAT in current_flow['flow_inter_arrival_times']:
-                if current_IAT <= current_flow['flow_threshold']: # i am in an active period.
-                    if current_time_period == 'active':
-                        # Still in an active time period.
-                        current_active_time += current_IAT
-                    elif current_time_period == 'inactive':
-                        # Switched from an inactive to an active period.
-                        switches_inactive_active += 1
-                        current_flow['flow_idle_times'].append(current_inactive_time)
-                        current_inactive_time = 0
-                        current_time_period = 'active'
-                        current_active_time += current_IAT
-                elif current_IAT > current_flow['flow_threshold']: # inactive time
-                    if current_time_period == 'active':
-                        # Switched from an active to an inactive period
-                        switches_active_inactive += 1
-                        current_flow['flow_active_times'].append(current_active_time)
-                        current_active_time = 0
-                        current_time_period = 'inactive'
-                        current_inactive_time += current_IAT
-                    elif current_time_period == 'inactive':
-                        # Still in an inactive time period
-                        current_inactive_time += current_IAT
-                else:
-                    raise Exception("current_IAT is not <= and not > current flow threshold. This should not happen.!")
+            # active/inactive times and ratios
+            if len(current_flow['flow_inter_arrival_times']) != 0:
+                # current flow active/ide times
+                # At the beginning, no packet was sent.
+                current_time_period = 'inactive' # active / inactive.
+                current_active_time = 0
+                current_inactive_time = 0
+                switches_active_inactive = 0
+                switches_inactive_active = 0
+                for current_IAT in current_flow['flow_inter_arrival_times']:
+                    if current_IAT <= current_flow['flow_threshold']: # active period.
+                        if current_time_period == 'active':
+                            # Still in an active time period.
+                            current_active_time += current_IAT
+                        elif current_time_period == 'inactive':
+                            # Switched from an inactive to an active period.
+                            switches_inactive_active += 1
+                            current_flow['flow_idle_times'].append(current_inactive_time)
+                            current_inactive_time = 0
+                            current_time_period = 'active'
+                            current_active_time += current_IAT
+                    elif current_IAT > current_flow['flow_threshold']: # inactive time
+                        if current_time_period == 'active':
+                            # Switched from an active to an inactive period
+                            switches_active_inactive += 1
+                            current_flow['flow_active_times'].append(current_active_time)
+                            current_active_time = 0
+                            current_time_period = 'inactive'
+                            current_inactive_time += current_IAT
+                        elif current_time_period == 'inactive':
+                            # Still in an inactive time period
+                            current_inactive_time += current_IAT
+                    else:
+                        raise Exception("current_IAT is not <= and not > current flow threshold. This should not happen.!")
 
+                # switches ratios
+                # Need to handle division by zero corner case
+                if current_flow['flow_duration'] != 0:
+                    current_flow['flow_active_times_percentage'] = (sum(current_flow['flow_active_times']) / current_flow['flow_duration']) * 100
+                    current_flow['flow_idle_times_percentage'] = (sum(current_flow['flow_idle_times']) / current_flow['flow_duration']) * 100
+                else:
+                    current_flow['flow_active_times_percentage'] = 0
+                    current_flow['flow_idle_times_percentage'] = 0
+            else:
+                current_flow['flow_active_times_percentage'] = 0
+                current_flow['flow_idle_times_percentage'] = 0
             # --- END calculating stuff for the current flow that still needs to be calculated.from
             
             # reset the features for a single PCAP/PCAPNG file to their default values

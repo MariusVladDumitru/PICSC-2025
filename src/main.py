@@ -39,7 +39,8 @@ def create_csv(dataset_type):
     # go over each pcap/pcapng file and extract features
     for file in listdir(dataset):
         print(f'[*] Extacting network flows from file {file}')
-        file_flows = extract_flows(read_packets(dataset + file)) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
+        pcaps_packets = read_packets(dataset + file) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
+        file_flows = extract_flows(pcaps_packets)
         #ic(file_flows.get_flows())
         print(f'[*] Extacting model features from file {file}')
         extract_features(file_flows.get_flows(), 'dataset/' + csv_file)
