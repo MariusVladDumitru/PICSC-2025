@@ -61,7 +61,7 @@ class extract_flows():
         'flow_inter_arrival_times': [], # list that holds all flow inter arrival times.
         'flow_active_times': [], # the periods of time where network activity exists, based on a threshold
         'flow_idle_times': [], # the periods of time where there is no network activity/very low network activity, based on a threshold
-        'flow_active-idle_times_threshold': 1, # threshold, in seconds, for calculating active and idle times
+        'flow_threshold': 1, # threshold, in seconds, for calculating active and idle times. POSIBIL ACEST PRAG SA TREBUIASCA MODIFICAT.
         'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
         'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
         'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
@@ -179,6 +179,7 @@ class extract_features():
         # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
         # each flow_data instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
         for key, flow_data in self.__flows.items():
+            # Calculate stuff that still needs to be calculated for the current flow.
             current_flow= self.__flows[key]
             current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
 
@@ -196,6 +197,41 @@ class extract_features():
             # flow duration
             current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
 
+            # current flow active/ide times
+            # At the beginning, no packet was sent.
+            current_time_period = 'inactive' # active / inactive.
+            current_active_time = 0
+            current_inactive_time = 0
+            switches_active_inactive = 0
+            switches_inactive_active = 0
+            for current_IAT in current_flow['flow_inter_arrival_times']:
+                if current_IAT <= current_flow['flow_threshold']: # i am in an active period.
+                    if current_time_period == 'active':
+                        # Still in an active time period.
+                        current_active_time += current_IAT
+                    elif current_time_period == 'inactive':
+                        # Switched from an inactive to an active period.
+                        switches_inactive_active += 1
+                        current_flow['flow_idle_times'].append(current_inactive_time)
+                        current_inactive_time = 0
+                        current_time_period = 'active'
+                        current_active_time += current_IAT
+                elif current_IAT > current_flow['flow_threshold']: # inactive time
+                    if current_time_period == 'active':
+                        # Switched from an active to an inactive period
+                        switches_active_inactive += 1
+                        current_flow['flow_active_times'].append(current_active_time)
+                        current_active_time = 0
+                        current_time_period = 'inactive'
+                        current_inactive_time += current_IAT
+                    elif current_time_period == 'inactive':
+                        # Still in an inactive time period
+                        current_inactive_time += current_IAT
+                else:
+                    raise Exception("current_IAT is not <= and not > current flow threshold. This should not happen.!")
+
+            # --- END calculating stuff for the current flow that still needs to be calculated.from
+            
             # reset the features for a single PCAP/PCAPNG file to their default values
             self.__reset_features()
 
