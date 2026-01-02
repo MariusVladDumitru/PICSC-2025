@@ -66,7 +66,8 @@ class extract_flows():
         'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
         'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
         'flow_switch_inactive-active': 0, # the number of passes from inactive to active periods of time
-        'flow_switch_ration': 0 # ration between flow_switch_inactive-active / flow_switch_active-inactive.
+        'flow_switch_ratio_active-inactive': 0, # ration between flow_switch_inactive-active / flow_switch_active-inactive.
+        'flow_switch_ratio_inactive-active': 0
     })
 
     def get_flows(self):
@@ -198,14 +199,14 @@ class extract_features():
             current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
 
             # active/inactive times and ratios
+            switches_active_inactive = 0
+            switches_inactive_active = 0
             if len(current_flow['flow_inter_arrival_times']) != 0:
                 # current flow active/ide times
                 # At the beginning, no packet was sent.
                 current_time_period = 'inactive' # active / inactive.
                 current_active_time = 0
                 current_inactive_time = 0
-                switches_active_inactive = 0
-                switches_inactive_active = 0
                 for current_IAT in current_flow['flow_inter_arrival_times']:
                     if current_IAT <= current_flow['flow_threshold']: # active period.
                         if current_time_period == 'active':
@@ -232,7 +233,7 @@ class extract_features():
                     else:
                         raise Exception("current_IAT is not <= and not > current flow threshold. This should not happen.!")
 
-                # switches ratios
+                # flow active/idle times percentage
                 # Need to handle division by zero corner case
                 if current_flow['flow_duration'] != 0:
                     current_flow['flow_active_times_percentage'] = (sum(current_flow['flow_active_times']) / current_flow['flow_duration']) * 100
@@ -243,6 +244,22 @@ class extract_features():
             else:
                 current_flow['flow_active_times_percentage'] = 0
                 current_flow['flow_idle_times_percentage'] = 0
+
+                # flow switches active - inactive / inactive - active and ration
+                current_flow['flow_switch_active-inactive'] = 0
+                current_flow['flow_switch_inactive-active'] = 0
+                current_flow['flow_switch_ration'] = 0
+
+            # flow switches active - inactive / inactive - active and ration
+            current_flow['flow_switch_active-inactive'] = switches_active_inactive
+            current_flow['flow_switch_inactive-active'] = switches_inactive_active
+            # ration
+            if current_flow['flow_switch_active-inactive'] != 0 and current_flow['flow_switch_inactive-active'] != 0:
+                current_flow['flow_switch_ratio_active-inactive'] = current_flow['flow_switch_active-inactive'] / current_flow['flow_switch_inactive-active']
+                current_flow['flow_switch_ratio_inactive-active'] = current_flow['flow_switch_inactive-active'] / current_flow['flow_switch_active-inactive']
+            else:
+                current_flow['flow_switch_ratio_active-inactive'] = 0
+                current_flow['flow_switch_ratio_inactive-active'] = 0
             # --- END calculating stuff for the current flow that still needs to be calculated.from
             
             # reset the features for a single PCAP/PCAPNG file to their default values
