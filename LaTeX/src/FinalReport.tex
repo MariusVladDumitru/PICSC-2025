@@ -5,7 +5,6 @@
 \usepackage{hyperref} % used for adding URL's
 \usepackage{amsmath} % used for writing and numbering math/pseudomath formulas
 \usepackage{listings} % for source code citing
-\usepackage{algpseudocode} % for writing pseudocode.
 
 %configs
 \setcounter{secnumdepth}{3} %depth
@@ -257,23 +256,8 @@
                     \item \textbf{Procentul timpilor de inactivitate} $\rightarrow$ reprezintă raportul dintre suma timpilor de inactivitate și durata totală a unui flux înmulțit cu 100. Arată procentul în care există inactivitate de rețea din durata totală a unui flux.
                     \item \textbf{Numărul comutărilor între timpii active - inactive} $\rightarrow$ reprezintă numărul de treceri de la perioadă de activitate la perioadă de inactivitate.
                     \item \textbf {Numărul comutărilor între timpii inactive - active} $\rightarrow$ reprezintă numărul de trecere de la perioadă de inactivitate la perioadă de activitate.
-                    \item \textbf {Raportul comutărilor} $\rightarrow$ reprezintă raportul dintre numărul comutărilor inactive-active și numărul comutărilor active-inactive.
+                    \item \textbf {Rapoartele comutărilor} $\rightarrow$ reprezintă raportul dintre numărul comutărilor inactive-active și numărul comutărilor active-inactive și raportul dintre numărul comutărilor active-inactive și numărul comutărilor inactive-active.
                 \end{itemize}
-                Algoritm de calcul timpii active și inactive:\\
-                \begin{algorithmic}[1] 
-                    RAMAS AICI BOSS.
-                    Inițializez variabilele interne:
-                    \lstinline[language=Python]{current_active_timeframe = 0} $\rightarrow$ timpul activ curent.\\
-                    \lstinline[language=Python]{current_inactive_timeframe = 0} $\rightarrow$ timpul inactiv curent.\\
-                    \lstinline[language=Python]{switches_active-inactive = 0} $\rightarrow$ numărul de comutări $timp\ activ \rightarrow timp\ inactiv$.\\
-                    \lstinline[language=Python]{switches_inactive-active = 0} $\rightarrow$ numărul de comutări $timp\ inactiv \rightarrow timp\ activ$.\\        
-                    Consider că, inițial, mă aflu într-o perioadă de inactivitate(nu sa transmis încă primul pachet).\\
-                    Baleez IAT-urile:\\
-                    Pentru IAT-ul curent:\\
-                    Dacă $IAT-ul\ curent \leq pragul\ stabilit$, atunci\\
-                    Am 
-                    Dacă IAT-ul\ curent \textgreater pragul\ stabilit, atunci:\\
-                \end{algorithmic}
             \item \label{Flow_Features:Behaviour-Based} Trăsături bazate pe comportament:
                 \begin{itemize}
                     \item \textbf{Sensul de transmitere al pachetului} - reprezintă sensul de transmisie al pachetului, se referă la parametrul \textbf{direction} al relației \ref{Eq:Flux-Final}:
