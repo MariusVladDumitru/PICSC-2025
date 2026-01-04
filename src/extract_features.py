@@ -59,10 +59,15 @@ class extract_flows():
         'flow_payload_switches': 0, # number of payload switches between consecutive packets. When the payload length between two consecutive packets is not the same, then a switch is counted.
         'flow_payload_switch_ratio': 0, # ratio between (current_flow['flow_packet_sizes][-1]) / (flow_total_packets - 1). When the payload length between two consecutive packets is not the same, that is counted as a switch.
         'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
+        'flow_zero_count_ratio_packet_sizes': 0, # number of zeros in flow_packet_sizes / len(flow_packet_sizes)
         'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
+        'flow_zero_count_ratio_relative_times': 0, # number of zeros in flow_relative_times / len(flow_relative_times).
         'flow_inter_arrival_times': [], # list that holds all flow inter arrival times.
+        'flow_zero_count_ratio_inter_arrival_times': 0, # number of zeros in flow_inter_arrival_times / len(flow_inter_arrival_times)
         'flow_active_times': [], # the periods of time where network activity exists, based on a threshold
+        'flow_zero_count_ratio_active_times': 0, # number of zeros in flow_active_times / len(flow_active_times)
         'flow_idle_times': [], # the periods of time where there is no network activity/very low network activity, based on a threshold
+        'flow_zero_count_ratio_idle_times': 0, # number of zeros in flow_idle_times / len(flow_idle_times).
         'flow_threshold': 1, # threshold, in seconds, for calculating active and idle times. POSIBIL ACEST PRAG SA TREBUIASCA MODIFICAT.
         'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
         'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
@@ -272,7 +277,17 @@ class extract_features():
                 current_flow['flow_switch_ratio_inactive-active'] = 0
 
             # flow payload switch ration
-            current_flow['flow_payload_switch_ratio'] = current_flow['flow_payload_switches'] / (current_flow['flow_total_packets'] - 1)
+            if current_flow['flow_total_packets'] == 1:
+                current_flow['flow_payload_switch_ratio'] = 0
+            else:
+                current_flow['flow_payload_switch_ratio'] = current_flow['flow_payload_switches'] / (current_flow['flow_total_packets'] - 1)
+
+            # zero count rations
+            current_flow['flow_zero_count_ratio_packet_sizes'] = self.__zero_count_ratio(current_flow['flow_packet_sizes'])
+            current_flow['flow_zero_count_ratio_relative_times'] = self.__zero_count_ratio(current_flow['flow_relative_times'])
+            current_flow['flow_zero_count_ratio_inter_arrival_times'] = self.__zero_count_ratio(current_flow['flow_inter_arrival_times'])
+            current_flow['flow_zero_count_ratio_active_times'] = self.__zero_count_ratio(current_flow['flow_active_times'])
+            current_flow['flow_zero_count_ratio_idle_times'] = self.__zero_count_ratio(current_flow['flow_idle_times'])
             # --- END calculating stuff for the current flow that still needs to be calculated.
             
             # reset the features for a single PCAP/PCAPNG file to their default values
@@ -299,6 +314,17 @@ class extract_features():
             # # Write model features to csv (for a single network flow)
             # # One data instance(one line) in the csv represents features extracted from a single network flow.
             # self.__write_to_csv()
+
+    def __zero_count_ratio(self, values):
+        """
+        Counts the number of zeros in values and divides by number of elements in values.
+        :param values: this is always a list of values.
+        :return: number of zeros in values / number of elements in values
+        """
+        if not values:
+            return 0.0  # avoid division by zero for an empty list
+        zero_count = values.count(0)
+        return zero_count / len(values)
 
     def __reset_features(self):
         """
