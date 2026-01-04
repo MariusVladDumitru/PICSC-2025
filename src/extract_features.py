@@ -147,7 +147,6 @@ class extract_flows():
             # Current packet IS the first packet of the flow, found the beginning of the flow.
             if current_flow['flow_start_time'] is None:
                 current_flow['flow_start_time'] = packet_timestamp
-                current_flow['current_packet_lenght']= packet_size
             else:
                 # current packet IS NOT the first one in the flow(NOT the beginning of the flow).
                 # Calculate relative time from the beginning of the flow(first packet) to the current packet
@@ -159,7 +158,7 @@ class extract_flows():
                 inter_arrival_time = packet_timestamp - current_flow['flow_end_time'] # here, current_flow[flow_end_time] is the timestamp of the previous packet of current_flow. At next step current_flow['flow_end_time] will be updated with the timestamp of the current packet.
                 current_flow['flow_inter_arrival_times'].append(inter_arrival_time)
 
-                # Is there a switch between current packet and previos packet
+                # Is there a switch between current packet and previous packet
                 if current_flow['current_packet_length'] != packet_size:
                     current_flow['flow_payload_switches'] += 1
 
@@ -170,6 +169,7 @@ class extract_flows():
             # A new packet in the current flow is found based on current_flow_key.
             # The current packet is the last packet found belonging to the current flow.
             current_flow['flow_end_time'] = packet_timestamp
+            current_flow['current_packet_length']= packet_size
 
         print(f"[*] {len(self.__flows)} unique network fluxed identified.")
 
