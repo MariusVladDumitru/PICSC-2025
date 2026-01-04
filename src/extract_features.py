@@ -68,8 +68,8 @@ class extract_flows():
         'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
         'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
         'flow_switch_inactive-active': 0, # the number of passes from inactive to active periods of time
-        'flow_switch_ratio_active-inactive': 0, # ration between flow_switch_inactive-active / flow_switch_active-inactive.
-        'flow_switch_ratio_inactive-active': 0
+        'flow_switch_ratio_active-inactive': 0, # ration between flow_switch_active-inactive / flow_switch_inactive-active.
+        'flow_switch_ratio_inactive-active': 0 # ration between flow_switch_inactive-active / flow_switch_active-inactive.
     })
 
     def get_flows(self):
