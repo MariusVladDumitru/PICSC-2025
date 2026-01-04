@@ -56,6 +56,9 @@ class extract_flows():
         'flow_start_time': None, # the start time of the flow aka the timestamp of the first packet in the flow
         'flow_end_time': 0, # the end time of the flow aka the timestamp of the last packet in the flow
         'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
+        'current_packet_length':0, # This is not a flow feature. I need to store the current packet payload length so that i can calculate flow_payload_switches and flow_payload_switch_ration
+        'flow_payload_switches': 0, # number of payload switches between consecutive packets. When the payload length between two consecutive packets is not the same, then a switch is counted.
+        'flow_payload_switch_ratio': 0, # ratio between (number of payload switches between consecutive packets) / (flow_total_packets - 1). When the payload length between two consecutive packets is not the same, that is counted as a switch.
         'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
         'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
         'flow_inter_arrival_times': [], # list that holds all flow inter arrival times.
@@ -144,6 +147,7 @@ class extract_flows():
             # Current packet IS the first packet of the flow, found the beginning of the flow.
             if current_flow['flow_start_time'] is None:
                 current_flow['flow_start_time'] = packet_timestamp
+                current_flow['current_packet_lenght']= packet_size
             else:
                 # current packet IS NOT the first one in the flow(NOT the beginning of the flow).
                 # Calculate relative time from the beginning of the flow(first packet) to the current packet
@@ -155,7 +159,14 @@ class extract_flows():
                 inter_arrival_time = packet_timestamp - current_flow['flow_end_time'] # here, current_flow[flow_end_time] is the timestamp of the previous packet of current_flow. At next step current_flow['flow_end_time] will be updated with the timestamp of the current packet.
                 current_flow['flow_inter_arrival_times'].append(inter_arrival_time)
 
+                # Is there a switch between current packet and previos packet
+                if current_flow['current_packet_length'] != packet_size:
+                    current_flow['flow_payload_switches'] += 1
+
             # leave this here so that IAT's can be calculated correctly.
+            # For the first packet in the flow, the flow_start_time and flow_end_time are the same.
+            # For the second packet in the flow, only flow_end_time modifies.
+            # And so on.
             # A new packet in the current flow is found based on current_flow_key.
             # The current packet is the last packet found belonging to the current flow.
             current_flow['flow_end_time'] = packet_timestamp
@@ -253,14 +264,17 @@ class extract_features():
             # flow switches active - inactive / inactive - active and ration
             current_flow['flow_switch_active-inactive'] = switches_active_inactive
             current_flow['flow_switch_inactive-active'] = switches_inactive_active
-            # ration
+            # ratio
             if current_flow['flow_switch_active-inactive'] != 0 and current_flow['flow_switch_inactive-active'] != 0:
                 current_flow['flow_switch_ratio_active-inactive'] = current_flow['flow_switch_active-inactive'] / current_flow['flow_switch_inactive-active']
                 current_flow['flow_switch_ratio_inactive-active'] = current_flow['flow_switch_inactive-active'] / current_flow['flow_switch_active-inactive']
             else:
                 current_flow['flow_switch_ratio_active-inactive'] = 0
                 current_flow['flow_switch_ratio_inactive-active'] = 0
-            # --- END calculating stuff for the current flow that still needs to be calculated.from
+
+            # flow payload switch ration
+            current_flow['flow_payload_switch_ratio'] = current_flow['flow_payload_switches'] / (current_flow['flow_total_packets'] - 1)
+            # --- END calculating stuff for the current flow that still needs to be calculated.
             
             # reset the features for a single PCAP/PCAPNG file to their default values
             self.__reset_features()
