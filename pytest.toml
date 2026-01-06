@@ -1,8 +1,0 @@
-# Config settings for py test
-[pytest]
-# Search src folder for source modules.
-pythonpath = ["src"]
-
-# Search tests folder for test modules
-# Running pytest is the same as running pytest tests
-testpaths = ["tests"]
