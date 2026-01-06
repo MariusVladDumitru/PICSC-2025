@@ -20,34 +20,24 @@ Write a proper introduction here.
 ```code
 conda create -n PICSC-2025
 ```
-
 - Activate the new environment:
 ```code
 conda activate PICSC-2025
 ```
-
-- Install python and scapy with conda:
+- Install the following packages:
 ```code
-conda install python scapy
+conda install python
 ```
-
-- Install pytest and pytest-mock with pip:
 ```code
-pip install pytest pytest-mock
+conda install conda-forge::scapy
 ```
-
-# Python packages used
-## From Python Standard Library (preinstalled with python):
-- os
-
-## Packages installed with conda:
-- python
-- scapy
-- pandas
-- numpy
-- scipy
-
-## Packages installed with pip:
-- pytest
-- pytest-mock
-- icecream (for debugging)
+```code
+conda install conda-forge::numpy
+```
+```code
+conda install conda-forge::pandas
+```
+- For debugging:
+```code
+conda install conda-forge::icecream
+```
