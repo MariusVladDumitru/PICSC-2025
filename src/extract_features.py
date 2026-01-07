@@ -3,6 +3,7 @@ import numpy as np
 from os.path import exists
 from collections import defaultdict
 #from scipy.stats import kurtosis, skew
+from astropy.timeseries import LombScargle
 from icecream import ic
 
 class extract_flows():
@@ -58,7 +59,8 @@ class extract_flows():
         'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
         'flow_payload_switches': 0, # number of payload switches between consecutive packets. When the payload length between two consecutive packets is not the same, then a switch is counted.
         'flow_payload_switch_ratio': 0, # ratio between (current_flow['flow_packet_sizes][-1]) / (flow_total_packets - 1). When the payload length between two consecutive packets is not the same, that is counted as a switch.
-        'flow_packet_sizes': [], # list that holds all packet sizes ( in bytes)
+        'flow_packet_sizes': [], # list that holds all flow packet sizes ( in bytes)
+        'flow_packet_timestamps': [], # lists that holds all flow packet timestamps
         'flow_zero_count_ratio_packet_sizes': 0, # number of zeros in flow_packet_sizes / len(flow_packet_sizes)
         'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
         'flow_zero_count_ratio_relative_times': 0, # number of zeros in flow_relative_times / len(flow_relative_times).
@@ -130,9 +132,10 @@ class extract_flows():
             current_flow = self.__flows[current_flow_key]
 
             # current flow features
-            # flow total packets and total bytes
+            # flow total packets, flow total bytes, flow packet timestamps
             current_flow['flow_total_packets'] += 1
             current_flow['flow_total_bytes'] += packet_size
+            current_flow['flow_packet_timestamps'].append(packet_timestamp)
 
             # flow forward/reversed packets and bytes
             if packet_direction == 'forward':
@@ -287,6 +290,9 @@ class extract_features():
             current_flow['flow_zero_count_ratio_inter_arrival_times'] = self.__zero_count_ratio(current_flow['flow_inter_arrival_times'])
             current_flow['flow_zero_count_ratio_active_times'] = self.__zero_count_ratio(current_flow['flow_active_times'])
             current_flow['flow_zero_count_ratio_idle_times'] = self.__zero_count_ratio(current_flow['flow_idle_times'])
+
+            # Lonbo-Scale Periodgram for current flow
+            current_flow_LSB = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
             # --- END calculating stuff for the current flow that still needs to be calculated.
             
             # reset the features for a single PCAP/PCAPNG file to their default values
@@ -327,7 +333,6 @@ class extract_features():
 
             # At the end append features to feature list and write to csv
             self.__model_features_list.append(self.__features)
-            ic(self.__model_features_list)
             # self.__write_to_csv()
 
     def __zero_count_ratio(self, values):

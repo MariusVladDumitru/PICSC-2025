@@ -37,6 +37,12 @@ conda install conda-forge::numpy
 ```code
 conda install conda-forge::pandas
 ```
+```code
+conda install conda-forge::astropy
+```
+```code
+conda install conda-forge::scipy
+```
 - For debugging:
 ```code
 conda install conda-forge::icecream
