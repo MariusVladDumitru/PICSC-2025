@@ -195,10 +195,9 @@ class extract_features():
 
         # unpack self.__flows and extract features.
         # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
-        # each flow_data instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
-        for key, flow_data in self.__flows.items():
+        # each current_flow instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
+        for key, current_flow in self.__flows.items():
             # Calculate stuff that still needs to be calculated for the current flow.
-            current_flow= self.__flows[key]
             current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
 
             # START stuff that still needs to be calculated for the current flow. I put them here because there is less compute effort that to calculate in extract_flows.
