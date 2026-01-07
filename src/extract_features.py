@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 from os.path import exists
 from collections import defaultdict
-from scipy.stats import kurtosis, skew
+#from scipy.stats import kurtosis, skew
 from icecream import ic
 
 class extract_flows():
@@ -134,8 +134,6 @@ class extract_flows():
             current_flow['flow_total_packets'] += 1
             current_flow['flow_total_bytes'] += packet_size
 
-
-
             # flow forward/reversed packets and bytes
             if packet_direction == 'forward':
                 current_flow['flow_forward_packets'] += 1
@@ -181,7 +179,7 @@ class extract_features():
     """
     Extracts model features and writes the into a csv file.
     """
-    def __init__(self, flows, csv_file):
+    def __init__(self, flows, csv_name):
         """
 
         :param flows: Network flows extracted from a single pcap/pcapng file(a single moment of capture).
@@ -189,7 +187,8 @@ class extract_features():
         """
         # internal variables
         self.__flows = flows
-        self.__csv_file = csv_file
+        self.__csv_name= csv_name
+        self.__model_features_list = []
 
         # unpack self.__flows and extract features.
         # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
@@ -199,7 +198,7 @@ class extract_features():
             current_flow= self.__flows[key]
             current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
 
-            # stuff that still needs to be calculated for the current flow. I put them here because there is less compute effort that to calculate in extract_flows.
+            # START stuff that still needs to be calculated for the current flow. I put them here because there is less compute effort that to calculate in extract_flows.
             # flow forward/reversed packets percentage and bytes percentage.
             if current_flow_direction == "forward":
                 current_flow['flow_forward_packets_percentage'] = (current_flow['flow_forward_packets'] / current_flow['flow_total_packets']) * 100
@@ -293,6 +292,18 @@ class extract_features():
             # reset the features for a single PCAP/PCAPNG file to their default values
             self.__reset_features()
 
+            # extract statistical features from current flow
+            # statistics for flow packet sizes
+            self.__features['flow_packet_sizes_avg'], self.__features['flow_packet_sizes_std'], self.__features['flow_packet_sizes_min'], self.__features['flow_packet_sizes_max'] = self.__calculate_statistics(current_flow['flow_packet_sizes'])
+            # statistics for flow relative times
+            self.__features['flow_relative_times_avg'], self.__features['flow_relative_times_std'], self.__features['flow_relative_times_min'], self.__features['flow_relative_times_max'] = self.__calculate_statistics(current_flow['flow_relative_times'])
+            # statistics for flow inter arrival times
+            self.__features['flow_inter_arrival_times_avg'], self.__features['flow_inter_arrival_times_std'], self.__features['flow_inter_arrival_times_min'], self.__features['flow_inter_arrival_times_max']= self.__calculate_statistics(current_flow['flow_inter_arrival_times'])
+            # statistics for flow active times
+            self.__features['flow_active_times_avg'], self.__features['flow_active_times_std'], self.__features['flow_active_times_min'], self.__features['flow_active_times_max'] = self.__calculate_statistics(current_flow['flow_active_times'])
+            #statistic for flow idle times
+            self.__features['flow_idle_times_avg'], self.__features['flow_idle_times_std'], self.__features['flow_idle_times_min'], self.__features['flow_idle_times_max'] = self.__calculate_statistics(current_flow['flow_idle_times'])
+
             # # Extract flow ip, port, protocol
             # self.__extract_flow_ip_port_proto(key)
             #
@@ -313,6 +324,10 @@ class extract_features():
             #
             # # Write model features to csv (for a single network flow)
             # # One data instance(one line) in the csv represents features extracted from a single network flow.
+
+            # At the end append features to feature list and write to csv
+            self.__model_features_list.append(self.__features)
+            ic(self.__model_features_list)
             # self.__write_to_csv()
 
     def __zero_count_ratio(self, values):
@@ -352,13 +367,38 @@ class extract_features():
        #      'max_inter_arrival_time': 0.0
        # }
         self.__features = {
-            'flow_id': 0,
-            'ip1': None,
-            'port1': None,
-            'ip2': None,
-            'port2': None,
-            'flow_protocol': None,
-            'flow_duration': 0,
+            # START Loose features
+            'flow_id': 0, # a flow id that uniquely identifies the flow
+            'ip_A': None, # ip for endpoint A. can be source/destination
+            'port_A': None, # prot for endpoint A.
+            'ip_B': None, # ip for endpoint B. can be source/destination.
+            'port_B': None, # port for endpoint B.
+            'flow_protocol': None, # For Netflix, mostly, is TCP or udp
+            'flow_duration': 0, # whole flow duration, in seconds
+            # END loose features
+
+            # START Statistical features
+            'flow_packet_sizes_avg': 0, # flow packet sizes average
+            'flow_packet_sizes_std': 0, # flow packet sizes standard
+            'flow_packet_sizes_min': 0, # flow packet sizes minimum
+            'flow_packet_sizes_max': 0, # flow packet sizes maximum
+            'flow_relative_times_avg': 0, # flow relative times average
+            'flow_relative_times_std': 0, # flow relative times standard
+            'flow_relative_times_min': 0, # flow relative times minimum
+            'flow_relative_times_max': 0, # flow relative times maximum
+            'flow_inter_arrival_times_avg': 0, # flow inter arrival times average
+            'flow_inter_arrival_times_std': 0, # flow inter arrival times standard
+            'flow_inter_arrival_times_min': 0, # flow inter arrival times minimum
+            'flow_inter_arrival_times_max': 0, # flow inter arrival times maximum
+            'flow_active_times_avg': 0, # flow active times average
+            'flow_active_times_std': 0, # flow active times standard
+            'flow_active_times_min': 0, # flow active times minimum
+            'flow_active_times_max': 0, # flow active times maximum
+            'flow_idle_times_avg': 0, # flow idle times average
+            'flow_idle_times_std': 0, # flow idle times standard
+            'flow_idle_times_min': 0, # flow idle times minimum
+            'flow_idle_times_max': 0 # flow idle times maximum
+            # END Statistical features
         }
 
     def __write_to_csv(self):
@@ -376,96 +416,19 @@ class extract_features():
             df.to_csv(self.__csv_file, mode='a', header=False, index=False)
         print(f"[*] Features where successfully saved in file: {self.__csv_file}")
 
-    def __extract_flow_ip_port_proto(self, key):
+
+    def __calculate_statistics(self, data):
         """
-        Extract the following model features from network flow(only one flow):
-            - source ip
-            - source port
-            - destination ip
-            - destination port
-            - flow protocol
+        Extract statistical features from data:
+            - average
+            - standard
+            - minimum
+            - maximum
 
-        :param : key -> key of self.__flows dictionary
-        :return: does not have
+        where data is a list that can be: packet sizes, relative times, IAT's, active times, inactive times
         """
-
-        (source, destination, protocol) = key
-        (src_ip, src_port) = source
-        (dst_ip, dst_port) = destination
-        self.__features['src_ip'] = src_ip # source[0]
-        self.__features['src_port'] = src_port # source[1]
-        self.__features['dst_ip'] = dst_ip # destination[0]
-        self.__features['dst_port'] = dst_port # destination[1]
-        self.__features['protocol'] = protocol # flow protocol
-
-    def __extract_flow_duration(self, flow_data):
-        """
-        Extract the following model features from network flow(only one flow):
-            - flow duration (in seconds)
-
-        :param flow_data: value for self.__flows dictionary.
-        """
-
-        self.__features['flow_duration_sec'] = flow_data['end_time'] - flow_data['start_time'] if flow_data['total_packets'] > 1 else 0
-
-    def __extract_flow_packet_statistics(self, flow_data):
-        """
-        Extract the following model features from network flow(only one flow):
-            - average packet size
-            - standard packet size
-            - minimum packet size
-            - maximum packet size
-
-        :param flow_data: value for self.__flows dictionary.
-        """
-
-        # Calculăm statisticile pentru dimensiunea pachetelor
-        avg_pkt_size = np.mean(flow_data['packet_sizes']) if flow_data['packet_sizes'] else 0
-        std_pkt_size = np.std(flow_data['packet_sizes']) if len(flow_data['packet_sizes']) > 1 else 0
-        min_pkt_size = np.min(flow_data['packet_sizes']) if flow_data['packet_sizes'] else 0
-        max_pkt_size = np.max(flow_data['packet_sizes']) if flow_data['packet_sizes'] else 0
-
-        self.__features['avg_pkt_size'] = avg_pkt_size
-        self.__features['std_pkt_size'] = std_pkt_size
-        self.__features['min_pkt_size'] = min_pkt_size
-        self.__features['max_pkt_size'] = max_pkt_size
-
-    def __extract_flow_iat(self, flow_data):
-        """
-        Extract the following model features from network flow(only one flow):
-            - average packet interarrival time
-            - standard packet interarrival time
-            - minimum packet interarrival time
-            - maximum packet interarrival time
-
-        :param flow_data: value for self.__flows dictionary.
-        """
-
-        # Calculăm statisticile pentru timpii dintre pachete (IAT)
-        avg_iat = np.mean(flow_data['inter_arrival_times']) if flow_data['inter_arrival_times'] else 0
-        std_iat = np.std(flow_data['inter_arrival_times']) if len(flow_data['inter_arrival_times']) > 1 else 0
-        min_iat = np.min(flow_data['inter_arrival_times']) if flow_data['inter_arrival_times'] else 0
-        max_iat = np.max(flow_data['inter_arrival_times']) if flow_data['inter_arrival_times'] else 0
-
-        self.__features['avg_inter_arrival_time'] = avg_iat
-        self.__features['std_inter_arrival_time'] = std_iat
-        self.__features['min_inter_arrival_time'] = min_iat
-        self.__features['max_inter_arrival_time'] = max_iat
-
-        def __extract_kurtosis(self, flow_data):
-            """
-            De implementat
-            :param self:
-            :param data:
-            :return:
-            """
-            pass
-
-        def __extract_skew(self, flow_data):
-            """
-            De implementat
-            :param self:
-            :param data:
-            :return:
-            """
-            pass
+        data_avg = float(np.mean(data)) if data else 0
+        data_std = float(np.std(data)) if len(data) > 1 else 0
+        data_min = float(np.min(data)) if data else 0
+        data_max = float(np.max(data)) if data else 0
+        return data_avg, data_std, data_min, data_max
