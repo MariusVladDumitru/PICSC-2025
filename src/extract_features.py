@@ -316,8 +316,7 @@ class extract_features():
             mask = frequency > 0
             frequency = frequency[mask]
             power = power[mask]
-
-            ic(frequency, power)
+            power[np.isnan(power)] = 0 # power may have NaN's inside because of too few packets, so i replaced NaN's with zeros.
 
             # statistical features for power
             spectral_power_avg, spectral_power_std, spectral_power_min, spectral_power_max = self.__calculate_statistics(power)
@@ -333,9 +332,15 @@ class extract_features():
             # spectral energy
             spectral_energy = np.sum(power)
             #spectral centroid
-            spectral_centroid = np.sum(frequency * power) / spectral_energy
+            if spectral_energy == 0: # avoid division by zero
+                spectral_centroid = 0
+            else:
+                spectral_centroid = np.sum(frequency * power) / spectral_energy
             # periodicity
-            periodicity = spectral_power_max / spectral_energy
+            if spectral_energy == 0: # avoid division by 0
+                periodicity = 0
+            else:
+                periodicity = spectral_power_max / spectral_energy
             # spectral rolloff
             cum_energy = np.cumsum(power)
             total_energy = cum_energy[-1]
@@ -357,9 +362,8 @@ class extract_features():
             var = np.sum(p * (f - mu)**2)
             spectral_kurtosis = np.sum(p * (f - mu)**4) / (var**2 + 1e-12)
             # spectral slope
-            fmin, fmax = 0.1, 50.0
-            mask = (frequency >= fmin) & (frequency <= fmax)
-            spectral_slope, _ = np.polyfit(np.log10(frequency[mask]), np.log10(power[mask] + 1e-12), 1)
+            # calculating spectral slope for the full frequency range.
+            spectral_slope, _ = np.polyfit(np.log10(frequency), np.log10(power[mask] + 1e-12), 1)
             # number of zero crossing
             reference = np.mean(power)
             S = power - reference
@@ -489,8 +493,11 @@ class extract_features():
 
         where data is a list that can be: packet sizes, relative times, IAT's, active times, inactive times
         """
-        data_avg = float(np.mean(data)) if data else 0
+        if not isinstance(data, np.ndarray):
+            data = np.array(data)
+        data_avg = float(np.mean(data)) if data.any() else 0
         data_std = float(np.std(data)) if len(data) > 1 else 0
-        data_min = float(np.min(data)) if data else 0
-        data_max = float(np.max(data)) if data else 0
+        data_min = float(np.min(data)) if data.any() else 0
+        data_max = float(np.max(data)) if data.any() else 0
+
         return data_avg, data_std, data_min, data_max
