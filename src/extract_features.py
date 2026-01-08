@@ -5,6 +5,8 @@ from collections import defaultdict
 #from scipy.stats import kurtosis, skew
 from astropy.timeseries import LombScargle
 from icecream import ic
+from scipy.stats import kurtosis, skew
+
 
 class extract_flows():
     """
@@ -311,7 +313,10 @@ class extract_features():
             # Extract Lomb-Scargle periodgram features only if flag is true
             if current_flow['flow_lomb_scargle_valid_features']:
                 self.__features['flow_lomb_scargle_valid_features'] = True
-                self.__extract_frequency_features(current_flow_LSP)
+                self.__extract_lomb_scargle_features(current_flow_LSP)
+
+            # extract temporal kurtosis and skewness
+            self.__extract_temporal_kurtosis_skewness(current_flow)
 
             # At the end append features to feature list and write to csv
             self.__model_features_list.append(self.__features)
@@ -444,8 +449,8 @@ class extract_features():
         #statistic for flow idle times
         self.__features['flow_idle_times_avg'], self.__features['flow_idle_times_std'], self.__features['flow_idle_times_min'], self.__features['flow_idle_times_max'] = self.__calculate_statistics(current_flow['flow_idle_times'])
 
-    def __extract_frequency_features(self, current_flow_LSP):
-        # Frequency features extracted from Lombo-Scargle Periodgram
+    def __extract_lomb_scargle_features(self, current_flow_LSP):
+        # Frequency features extracted from Lomb-Scargle Periodgram
         frequency, power = current_flow_LSP.autopower(normalization="psd") # normalization ="psd" makes power additive, prevents bias from arbitrary scaling.
 
         # eliminate 0 frequency
@@ -534,3 +539,24 @@ class extract_features():
         zero_crossings = np.sum(sign_changes)
         spectral_zcr = zero_crossings / (len(power) - 1)
         self.__features['flow_lomb_scargle_zcr'] = spectral_zcr
+
+    def __extract_temporal_kurtosis_skewness(self, current_flow):
+        """
+        Extract kurtosis and skewness for:
+        - IAT's
+        - Active Times
+        - Idle Times
+        - packet sizez
+        using scipy package
+        """
+        # kurtosis
+        packet_sizes_kurtosis = float(kurtosis(current_flow['flow_packet_sizes']))
+        inter_arrival_times_kurtosis = float(kurtosis(current_flow['flow_inter_arrival_times']))
+        active_times_kurtosis = float(kurtosis(current_flow['flow_active_times']))
+        idle_times_kurtosis = float(kurtosis(current_flow['flow_idle_times']))
+
+        # skewness
+        packet_sizes_skewness = float(skew(current_flow['flow_packet_sizes']))
+        inter_arrival_times_skewness = float(skew(current_flow['flow_inter_arrival_times']))
+        active_times_skewness = float(skew(current_flow['flow_active_times']))
+        idle_times_skewness = float(skew(current_flow['flow_idle_times']))
