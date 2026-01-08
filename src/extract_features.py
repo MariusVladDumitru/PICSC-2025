@@ -290,8 +290,9 @@ class extract_features():
             current_flow['flow_zero_count_ratio_active_times'] = self.__zero_count_ratio(current_flow['flow_active_times'])
             current_flow['flow_zero_count_ratio_idle_times'] = self.__zero_count_ratio(current_flow['flow_idle_times'])
 
-            # Lonbo-Scale Periodgram for current flow
-            current_flow_LSB = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
+            # Lomb-Scargle Periodgram for current flow
+            current_flow_LSP = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
+
             # --- END calculating stuff for the current flow that still needs to be calculated.
             
             # reset the features for a single PCAP/PCAPNG file to their default values
@@ -308,6 +309,63 @@ class extract_features():
             self.__features['flow_active_times_avg'], self.__features['flow_active_times_std'], self.__features['flow_active_times_min'], self.__features['flow_active_times_max'] = self.__calculate_statistics(current_flow['flow_active_times'])
             #statistic for flow idle times
             self.__features['flow_idle_times_avg'], self.__features['flow_idle_times_std'], self.__features['flow_idle_times_min'], self.__features['flow_idle_times_max'] = self.__calculate_statistics(current_flow['flow_idle_times'])
+
+            # Frequency features from Lombo-Scargle Periodgram
+            frequency, power = current_flow_LSP.autopower(normalization="psd") # normalization ="psd" makes power additive, prevents bias from arbitrary scaling.
+            # eliminate 0 frequencyes
+            mask = frequency > 0
+            frequency = frequency[mask]
+            power = power[mask]
+
+            ic(frequency, power)
+
+            # statistical features for power
+            spectral_power_avg, spectral_power_std, spectral_power_min, spectral_power_max = self.__calculate_statistics(power)
+
+            # Lombo-Scargle minimum and maximum of power
+            #Lombo-Scargle frequency's of min_power and max_power
+            arg_min_power = np.argmin(power)
+            arg_max_power = np.argmax(power)
+            spectral_freq_min_power = frequency[arg_min_power]
+            spectral_freq_max_power = frequency[arg_max_power]
+            #spectral bandwidth
+            spectral_bandwidth= np.max(frequency) - np.min(frequency)
+            # spectral energy
+            spectral_energy = np.sum(power)
+            #spectral centroid
+            spectral_centroid = np.sum(frequency * power) / spectral_energy
+            # periodicity
+            periodicity = spectral_power_max / spectral_energy
+            # spectral rolloff
+            cum_energy = np.cumsum(power)
+            total_energy = cum_energy[-1]
+            alpha = 0.85
+            idx = np.searchsorted(cum_energy / total_energy, alpha)
+            spectral_rolloff_freq = frequency[idx]
+            # spectral skewness
+            # normalize to a probability distribution
+            p = power / (np.sum(power) + 1e-12)
+            f = frequency
+            mu = np.sum(p * f)
+            sigma = np.sqrt(np.sum(p * (f - mu)**2) + 1e-12)
+            # spectral skewness
+            spectral_skewness = np.sum(p * (f - mu)**3) / (sigma**3)
+            # spectral kurtosis
+            p = power / (np.sum(power) + 1e-12)
+            f = frequency
+            mu = np.sum(p * f)
+            var = np.sum(p * (f - mu)**2)
+            spectral_kurtosis = np.sum(p * (f - mu)**4) / (var**2 + 1e-12)
+            # spectral slope
+            fmin, fmax = 0.1, 50.0
+            mask = (frequency >= fmin) & (frequency <= fmax)
+            spectral_slope, _ = np.polyfit(np.log10(frequency[mask]), np.log10(power[mask] + 1e-12), 1)
+            # number of zero crossing
+            reference = np.mean(power)
+            S = power - reference
+            sign_changes = np.sign(S[:-1]) * np.sign(S[1:]) < 0
+            zero_crossings = np.sum(sign_changes)
+            spectral_zcr = zero_crossings / (len(power) - 1)
 
             # # Extract flow ip, port, protocol
             # self.__extract_flow_ip_port_proto(key)
