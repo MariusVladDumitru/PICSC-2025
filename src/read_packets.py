@@ -48,7 +48,6 @@ def read_packets(file):
             # 17 is UDP
             dst_port = packet.dport
 
-            print(f"Packet {i+1}: src: {src_ip}:{src_port} -> dst: {dst_ip}:{dst_port} | Protocol: {proto}")
             packet_list.append((packet, (src_ip, src_port), (dst_ip, dst_port), proto))
     return packet_list
 

@@ -18,7 +18,7 @@ class extract_flows():
     def __init__(self, packet_list):
         """
         Class constructor.
-        :param packet_list: a list of touples.
+        :param packet_list: a list of tuples.
             Each member(tuple) represents data for one packet.
             Each member(tuple) has the following structure:
                 1st member -> packet data (IP Layer + TCP/UDP protocol)
@@ -36,7 +36,7 @@ class extract_flows():
     def __reset_flows(self):
         """
         @self.flows -> data structure that contains information about network flows extracted from a single pcap/pcapng file.
-                       This will be retured by self.get_flows()
+                       This will be retuned by self.get_flows()
         Resets self.flows to it's default value.
         :param self.flows: Contains network flows extracted from a single pcap/pcapng file.
         : return: Does not have a return type
@@ -70,13 +70,14 @@ class extract_flows():
         'flow_zero_count_ratio_active_times': 0, # number of zeros in flow_active_times / len(flow_active_times)
         'flow_idle_times': [], # the periods of time where there is no network activity/very low network activity, based on a threshold
         'flow_zero_count_ratio_idle_times': 0, # number of zeros in flow_idle_times / len(flow_idle_times).
-        'flow_threshold': 1, # threshold, in seconds, for calculating active and idle times. POSIBIL ACEST PRAG SA TREBUIASCA MODIFICAT.
+        'flow_threshold': 1, # threshold, in seconds, for calculating active and idle times.
         'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
         'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
         'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
         'flow_switch_inactive-active': 0, # the number of passes from inactive to active periods of time
         'flow_switch_ratio_active-inactive': 0, # ration between flow_switch_active-inactive / flow_switch_inactive-active.
-        'flow_switch_ratio_inactive-active': 0 # ration between flow_switch_inactive-active / flow_switch_active-inactive.
+        'flow_switch_ratio_inactive-active': 0, # ration between flow_switch_inactive-active / flow_switch_active-inactive.
+        'flow_lomb_scargle_valid_features': True # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
     })
 
     def get_flows(self):
@@ -193,11 +194,11 @@ class extract_features():
         self.__csv_name= csv_name
         self.__model_features_list = []
 
-        # unpack self.__flows and extract features.
-        # self.__flows contains network flows extracted from a SINGLE pcap/pcapng file.
         # each current_flow instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
+        # extracts only intra-flow features.
         for key, current_flow in self.__flows.items():
             # Calculate stuff that still needs to be calculated for the current flow.
+            # Because this for takes each flow individually, more intra-flow stuff can be calculated here.
             current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
 
             # START stuff that still needs to be calculated for the current flow. I put them here because there is less compute effort that to calculate in extract_flows.
@@ -291,106 +292,26 @@ class extract_features():
             current_flow['flow_zero_count_ratio_idle_times'] = self.__zero_count_ratio(current_flow['flow_idle_times'])
 
             # Lomb-Scargle Periodgram for current flow
-            current_flow_LSP = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
-
+            # Need at least 2 packets in the current flow to calculate Lomb-Scargle Periodgram features
+            if current_flow['flow_total_packets'] > 8: # the value here may need to be adjusted. This is so that the Lomb-Scargle features can be calculated
+                # frequency features extracted from the Lomb-Scargle Periodgram can be calculated
+                current_flow['flow_lomb_scargle_valid_features'] = True # set the flag to true
+                current_flow_LSP = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
+            else:
+                current_flow['flow_lomb_scargle_valid_features'] = False # set the flag to true
             # --- END calculating stuff for the current flow that still needs to be calculated.
             
-            # reset the features for a single PCAP/PCAPNG file to their default values
+            # reset features for the current flow
             self.__reset_features()
 
-            # extract statistical features from current flow
-            # statistics for flow packet sizes
-            self.__features['flow_packet_sizes_avg'], self.__features['flow_packet_sizes_std'], self.__features['flow_packet_sizes_min'], self.__features['flow_packet_sizes_max'] = self.__calculate_statistics(current_flow['flow_packet_sizes'])
-            # statistics for flow relative times
-            self.__features['flow_relative_times_avg'], self.__features['flow_relative_times_std'], self.__features['flow_relative_times_min'], self.__features['flow_relative_times_max'] = self.__calculate_statistics(current_flow['flow_relative_times'])
-            # statistics for flow inter arrival times
-            self.__features['flow_inter_arrival_times_avg'], self.__features['flow_inter_arrival_times_std'], self.__features['flow_inter_arrival_times_min'], self.__features['flow_inter_arrival_times_max']= self.__calculate_statistics(current_flow['flow_inter_arrival_times'])
-            # statistics for flow active times
-            self.__features['flow_active_times_avg'], self.__features['flow_active_times_std'], self.__features['flow_active_times_min'], self.__features['flow_active_times_max'] = self.__calculate_statistics(current_flow['flow_active_times'])
-            #statistic for flow idle times
-            self.__features['flow_idle_times_avg'], self.__features['flow_idle_times_std'], self.__features['flow_idle_times_min'], self.__features['flow_idle_times_max'] = self.__calculate_statistics(current_flow['flow_idle_times'])
+            # extract statistical features
+            self.__extract_statistical_features(current_flow)
 
-            # Frequency features from Lombo-Scargle Periodgram
-            frequency, power = current_flow_LSP.autopower(normalization="psd") # normalization ="psd" makes power additive, prevents bias from arbitrary scaling.
-            # eliminate 0 frequencyes
-            mask = frequency > 0
-            frequency = frequency[mask]
-            power = power[mask]
-            power[np.isnan(power)] = 0 # power may have NaN's inside because of too few packets, so i replaced NaN's with zeros.
-
-            # statistical features for power
-            spectral_power_avg, spectral_power_std, spectral_power_min, spectral_power_max = self.__calculate_statistics(power)
-
-            # Lombo-Scargle minimum and maximum of power
-            #Lombo-Scargle frequency's of min_power and max_power
-            arg_min_power = np.argmin(power)
-            arg_max_power = np.argmax(power)
-            spectral_freq_min_power = frequency[arg_min_power]
-            spectral_freq_max_power = frequency[arg_max_power]
-            #spectral bandwidth
-            spectral_bandwidth= np.max(frequency) - np.min(frequency)
-            # spectral energy
-            spectral_energy = np.sum(power)
-            #spectral centroid
-            if spectral_energy == 0: # avoid division by zero
-                spectral_centroid = 0
-            else:
-                spectral_centroid = np.sum(frequency * power) / spectral_energy
-            # periodicity
-            if spectral_energy == 0: # avoid division by 0
-                periodicity = 0
-            else:
-                periodicity = spectral_power_max / spectral_energy
-            # spectral rolloff
-            cum_energy = np.cumsum(power)
-            total_energy = cum_energy[-1]
-            alpha = 0.85
-            idx = np.searchsorted(cum_energy / total_energy, alpha)
-            spectral_rolloff_freq = frequency[idx]
-            # spectral skewness
-            # normalize to a probability distribution
-            p = power / (np.sum(power) + 1e-12)
-            f = frequency
-            mu = np.sum(p * f)
-            sigma = np.sqrt(np.sum(p * (f - mu)**2) + 1e-12)
-            # spectral skewness
-            spectral_skewness = np.sum(p * (f - mu)**3) / (sigma**3)
-            # spectral kurtosis
-            p = power / (np.sum(power) + 1e-12)
-            f = frequency
-            mu = np.sum(p * f)
-            var = np.sum(p * (f - mu)**2)
-            spectral_kurtosis = np.sum(p * (f - mu)**4) / (var**2 + 1e-12)
-            # spectral slope
-            # calculating spectral slope for the full frequency range.
-            spectral_slope, _ = np.polyfit(np.log10(frequency), np.log10(power[mask] + 1e-12), 1)
-            # number of zero crossing
-            reference = np.mean(power)
-            S = power - reference
-            sign_changes = np.sign(S[:-1]) * np.sign(S[1:]) < 0
-            zero_crossings = np.sum(sign_changes)
-            spectral_zcr = zero_crossings / (len(power) - 1)
-
-            # # Extract flow ip, port, protocol
-            # self.__extract_flow_ip_port_proto(key)
-            #
-            # # Extract flow duratioj
-            # self.__extract_flow_duration(flow_data)
-            #
-            # # extract flow total packets
-            # self.__features['total_packets'] = flow_data['total_packets']
-            #
-            # # extract flow total bytes
-            # self.__features['total_bytes'] =  flow_data['total_bytes']
-            #
-            # # Extract flow packet statistics
-            # self.__extract_flow_packet_statistics(flow_data)
-            #
-            # # Extract flow interarrival time statistics
-            # self.__extract_flow_iat(flow_data)
-            #
-            # # Write model features to csv (for a single network flow)
-            # # One data instance(one line) in the csv represents features extracted from a single network flow.
+            # extract frequency features
+            # Extract Lomb-Scargle periodgram features only if flag is true
+            if current_flow['flow_lomb_scargle_valid_features']:
+                self.__features['flow_lomb_scargle_valid_features'] = True
+                self.__extract_frequency_features(current_flow_LSP)
 
             # At the end append features to feature list and write to csv
             self.__model_features_list.append(self.__features)
@@ -414,24 +335,6 @@ class extract_features():
         self.features reprezents a data instance, a line in csv_file.
         """
 
-       #  self.__features = {
-       #      'src_ip': '',
-       #      'src_port': 0,
-       #      'dst_ip': '',
-       #      'dst_port': 0,
-       #      'protocol': '',
-       #      'flow_duration_sec': 0,
-       #      'total_packets': 0,
-       #      'total_bytes': 0,
-       #      'avg_pkt_size': 0,
-       #      'std_pkt_size': 0,
-       #      'min_pkt_size': 0,
-       #      'max_pkt_size': 0,
-       #      'avg_inter_arrival_time': 0.0,
-       #      'std_inter_arrival_time': 0.0,
-       #      'min_inter_arrival_time': 0.0,
-       #      'max_inter_arrival_time': 0.0
-       # }
         self.__features = {
             # START Loose features
             'flow_id': 0, # a flow id that uniquely identifies the flow
@@ -463,8 +366,27 @@ class extract_features():
             'flow_idle_times_avg': 0, # flow idle times average
             'flow_idle_times_std': 0, # flow idle times standard
             'flow_idle_times_min': 0, # flow idle times minimum
-            'flow_idle_times_max': 0 # flow idle times maximum
+            'flow_idle_times_max': 0, # flow idle times maximum
             # END Statistical features
+
+            # START Lomb-Scargle periodgram features
+            'flow_lomb_scargle_valid_features': False, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
+            'flow_lomb_scargle_power_avg': 0, # Lomb-Scargle power avg value
+            'flow_lomb_scargle_power_std': 0, # Lomb-Scargle power std value
+            'flow_lomb_scargle_power_min': 0, # Lomb-Scargle power min value
+            'flow_lomb_scargle_power_max': 0, # Lomb-Scargle power max value
+            'flow_lomb_scargle_freq_min_power': 0, # Lomb-Scargle frequency where power is minimum
+            'flow_lomb_scargle_freq_max_power': 0, # Lomb-Scargle frequency where power is maximum
+            'flow_lomb_scargle_bandwidth': 0, # Lomb-Scargle bandwith
+            'flow_lomb_scargle_energy': 0, # Lomb-Scargle total energy
+            'flow_lomb_scargle_centroid': 0, # Lomb-Scargle centroid
+            'flow_lomb_scargle_periodicity': 0, # Lomb-Scargle periodicity
+            'flow_lomb_scargle_rolloff_freq': 0, # Lomb-Scargle rolloff frequency
+            'flow_lomb_scargle_skewness': 0, # Lomb-Scargle skewness
+            'flow_lomb_scargle_kurtosis': 0, # Lomb-Scargle kurtosis
+            'flow_lomb_scargle_slope': 0, # Lomb-Scargle slope
+            'flow_lomb_scargle_zcr': 0, # Lomb-Scargle zero crossing rate
+            # END Lomb-Scargle periodgram features
         }
 
     def __write_to_csv(self):
@@ -501,3 +423,114 @@ class extract_features():
         data_max = float(np.max(data)) if data.any() else 0
 
         return data_avg, data_std, data_min, data_max
+
+    def __extract_statistical_features(self, current_flow):
+        """
+        Extract statistical features(avg, std, min, max) for:
+            - flow_packet_sizes
+            - flow_relative_times
+            - flow_inter_arrival_times
+            - flow_active_times
+            - flow_idle_times
+        """
+        # statistics for flow packet sizes
+        self.__features['flow_packet_sizes_avg'], self.__features['flow_packet_sizes_std'], self.__features['flow_packet_sizes_min'], self.__features['flow_packet_sizes_max'] = self.__calculate_statistics(current_flow['flow_packet_sizes'])
+        # statistics for flow relative times
+        self.__features['flow_relative_times_avg'], self.__features['flow_relative_times_std'], self.__features['flow_relative_times_min'], self.__features['flow_relative_times_max'] = self.__calculate_statistics(current_flow['flow_relative_times'])
+        # statistics for flow inter arrival times
+        self.__features['flow_inter_arrival_times_avg'], self.__features['flow_inter_arrival_times_std'], self.__features['flow_inter_arrival_times_min'], self.__features['flow_inter_arrival_times_max']= self.__calculate_statistics(current_flow['flow_inter_arrival_times'])
+        # statistics for flow active times
+        self.__features['flow_active_times_avg'], self.__features['flow_active_times_std'], self.__features['flow_active_times_min'], self.__features['flow_active_times_max'] = self.__calculate_statistics(current_flow['flow_active_times'])
+        #statistic for flow idle times
+        self.__features['flow_idle_times_avg'], self.__features['flow_idle_times_std'], self.__features['flow_idle_times_min'], self.__features['flow_idle_times_max'] = self.__calculate_statistics(current_flow['flow_idle_times'])
+
+    def __extract_frequency_features(self, current_flow_LSP):
+        # Frequency features extracted from Lombo-Scargle Periodgram
+        frequency, power = current_flow_LSP.autopower(normalization="psd") # normalization ="psd" makes power additive, prevents bias from arbitrary scaling.
+
+        # eliminate 0 frequency
+        mask = frequency > 0
+        frequency = frequency[mask]
+        power = power[mask]
+        power[np.isnan(power)] = 0 # power may have NaN's inside because of too few packets, so i replaced NaN's with zeros.
+
+        # spectral rolloff requency
+        cum_energy = np.cumsum(power)
+        total_energy = cum_energy[-1]
+        alpha = 0.85
+        if total_energy == 0:
+            self.__features['flow_lomb_scargle_valid_features'] = False
+            return
+        else:
+            idx = np.searchsorted(cum_energy / total_energy, alpha)
+            spectral_rolloff_freq = frequency[idx]
+            self.__features['flow_lomb_scargle_rolloff_freq'] = spectral_rolloff_freq
+
+        # statistical features for power
+        # Lomb-Scargle minimum and maximum of power
+        spectral_power_avg, spectral_power_std, spectral_power_min, spectral_power_max = self.__calculate_statistics(power)
+        self.__features['flow_lomb_scargle_power_avg'] = spectral_power_avg
+        self.__features['flow_lomb_scargle_power_std'] = spectral_power_std
+        self.__features['flow_lomb_scargle_power_min'] = spectral_power_min
+        self.__features['flow_lomb_scargle_power_max'] = spectral_power_max
+
+        # Lomb-Scargle frequency's of min_power and max_power
+        arg_min_power = np.argmin(power)
+        arg_max_power = np.argmax(power)
+        spectral_freq_min_power = frequency[arg_min_power]
+        spectral_freq_max_power = frequency[arg_max_power]
+        self.__features['flow_lomb_scargle_freq_min_power'] = spectral_freq_min_power
+        self.__features['flow_lomb_scargle_freq_max_power'] = spectral_freq_max_power
+
+        # spectral bandwidth
+        spectral_bandwidth= np.max(frequency) - np.min(frequency)
+        self.__features['flow_lomb_scargle_bandwidth'] = spectral_bandwidth
+
+        # spectral energy
+        spectral_energy = np.sum(power)
+        self.__features['flow_lomb_scargle_energy'] = spectral_energy
+
+        # spectral centroid
+        if spectral_energy == 0: # avoid division by zero
+            spectral_centroid = 0
+        else:
+            spectral_centroid = np.sum(frequency * power) / spectral_energy
+        self.__features['flow_lomb_scargle_centroid'] = spectral_centroid
+
+        # spectral periodicity
+        if spectral_energy == 0: # avoid division by 0
+            spectral_periodicity = 0
+        else:
+            spectral_periodicity = spectral_power_max / spectral_energy
+        self.__features['flow_lomb_scargle_periodicity'] = spectral_periodicity
+
+        # spectral skewness
+        # normalize to a probability distribution
+        p = power / (np.sum(power) + 1e-12)
+        f = frequency
+        mu = np.sum(p * f)
+        sigma = np.sqrt(np.sum(p * (f - mu)**2) + 1e-12)
+        spectral_skewness = np.sum(p * (f - mu)**3) / (sigma**3)
+        self.__features['flow_lomb_scargle_skewness'] = spectral_skewness
+
+        # spectral kurtosis
+        p = power / (np.sum(power) + 1e-12)
+        f = frequency
+        mu = np.sum(p * f)
+        var = np.sum(p * (f - mu)**2)
+        spectral_kurtosis = np.sum(p * (f - mu)**4) / (var**2 + 1e-12)
+        self.__features['flow_lomb_scargle_kurtosis'] = spectral_kurtosis
+
+        # spectral slope
+        # calculating spectral slope for the full frequency range.
+        valid = (np.isfinite(frequency) & np.isfinite(power) & (frequency > 0) &(power >= 0))
+        spectral_slope, _ = np.polyfit(np.log10(frequency[valid]), np.log10(power[valid] + 1e-12), 1)
+        self.__features['flow_lomb_scargle_slope'] = spectral_slope
+
+        # number of zero crossing rate.
+        reference = np.mean(power)
+        S = power - reference
+        sign_changes = np.sign(S[:-1]) * np.sign(S[1:]) < 0
+        zero_crossings = np.sum(sign_changes)
+        spectral_zcr = zero_crossings / (len(power) - 1)
+        self.__features['flow_lomb_scargle_zcr'] = spectral_zcr
