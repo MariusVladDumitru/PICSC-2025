@@ -46,8 +46,8 @@ class extract_flows():
 
         # Keys to this are: ((ip, port), (ip, port), protocol) where (ip, port) are source/destination
         self.__flows = defaultdict(lambda: {
-        'flow_total_packets': 0, # total number of packets inside a flow
-        'flow_total_bytes': 0, # size of the whole flow (in bytes) (sum of all package sizes)
+        'flow_total_packets': 0, # OK total number of packets inside a flow
+        'flow_total_bytes': 0, # OK size of the whole flow (in bytes) (sum of all package sizes)
         'flow_forward_packets': 0, # number of forward packets
         'flow_forward_bytes': 0, # number of forward byes
         'flow_forward_packets_percentage': 0, # (flow_forward_packets/flow_total_packets) * 100. How much % from the flow_total_packets are flow_forward_packages.
@@ -58,27 +58,27 @@ class extract_flows():
         'flow_reversed_bytes_percentage': 0, # (flow_reverse_bytes / flow_total_bytes) * 100. How much % from the flow_total_bytes are flow_reverse_bytes.
         'flow_start_time': None, # the start time of the flow aka the timestamp of the first packet in the flow
         'flow_end_time': 0, # the end time of the flow aka the timestamp of the last packet in the flow
-        'flow_duration': 0, # measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
+        'flow_duration': 0, # OK measured in seconds, this is the duration of the flow aka flow_end_time - flow_start_time
         'flow_payload_switches': 0, # number of payload switches between consecutive packets. When the payload length between two consecutive packets is not the same, then a switch is counted.
         'flow_payload_switch_ratio': 0, # ratio between (current_flow['flow_packet_sizes][-1]) / (flow_total_packets - 1). When the payload length between two consecutive packets is not the same, that is counted as a switch.
-        'flow_packet_sizes': [], # list that holds all flow packet sizes ( in bytes)
+        'flow_packet_sizes': [], # OK list that holds all flow packet sizes ( in bytes)
         'flow_packet_timestamps': [], # lists that holds all flow packet timestamps
         'flow_zero_count_ratio_packet_sizes': 0, # number of zeros in flow_packet_sizes / len(flow_packet_sizes)
-        'flow_relative_times': [], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
+        'flow_relative_times': [], # OK list that hold the time difference between the current packet and the first packet(beginning of the flow).
         'flow_zero_count_ratio_relative_times': 0, # number of zeros in flow_relative_times / len(flow_relative_times).
-        'flow_inter_arrival_times': [], # list that holds all flow inter arrival times.
+        'flow_inter_arrival_times': [], # OK list that holds all flow inter arrival times.
         'flow_zero_count_ratio_inter_arrival_times': 0, # number of zeros in flow_inter_arrival_times / len(flow_inter_arrival_times)
-        'flow_active_times': [], # the periods of time where network activity exists, based on a threshold
+        'flow_active_times': [], # OK the periods of time where network activity exists, based on a threshold
         'flow_zero_count_ratio_active_times': 0, # number of zeros in flow_active_times / len(flow_active_times)
-        'flow_idle_times': [], # the periods of time where there is no network activity/very low network activity, based on a threshold
+        'flow_idle_times': [], # OK the periods of time where there is no network activity/very low network activity, based on a threshold
         'flow_zero_count_ratio_idle_times': 0, # number of zeros in flow_idle_times / len(flow_idle_times).
         'flow_threshold': 1, # threshold, in seconds, for calculating active and idle times.
-        'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
-        'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
-        'flow_switch_active-inactive': 0, # the number of passes from active to inactive periods of time
-        'flow_switch_inactive-active': 0, # the number of passes from inactive to active periods of time
-        'flow_switch_ratio_active-inactive': 0, # ration between flow_switch_active-inactive / flow_switch_inactive-active.
-        'flow_switch_ratio_inactive-active': 0, # ration between flow_switch_inactive-active / flow_switch_active-inactive.
+        'flow_active_times_percentage': 0, # OK (sum of all flow_active_times) / flow_duration) * 100
+        'flow_idle_times_percentage': 0, # OK ((sum of all flow_idle_times) / flow_duration) * 100
+        'flow_switch_active-idle': 0, # OK the number of passes from active to idle periods of time
+        'flow_switch_idle-active': 0, # OK the number of passes from idle to active periods of time
+        'flow_switch_ratio_active-idle': 0, # OK ration between flow_switch_active-idle / flow_switch_idle-active.
+        'flow_switch_ratio_idle-active': 0, # ration between flow_switch_idle-active / flow_switch_active-idle.
         'flow_lomb_scargle_valid_features': True # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
     })
 
@@ -217,38 +217,38 @@ class extract_features():
             # flow duration
             current_flow['flow_duration'] = current_flow['flow_end_time'] - current_flow['flow_start_time']
 
-            # active/inactive times and ratios
-            switches_active_inactive = 0
-            switches_inactive_active = 0
+            # active/idle times and ratios
+            switches_active_idle = 0
+            switches_idle_active = 0
             if len(current_flow['flow_inter_arrival_times']) != 0:
                 # current flow active/ide times
                 # At the beginning, no packet was sent.
-                current_time_period = 'inactive' # active / inactive.
+                current_time_period = 'idle' # active / idle.
                 current_active_time = 0
-                current_inactive_time = 0
+                current_idle_time = 0
                 for current_IAT in current_flow['flow_inter_arrival_times']:
                     if current_IAT <= current_flow['flow_threshold']: # active period.
                         if current_time_period == 'active':
                             # Still in an active time period.
                             current_active_time += current_IAT
-                        elif current_time_period == 'inactive':
-                            # Switched from an inactive to an active period.
-                            switches_inactive_active += 1
-                            current_flow['flow_idle_times'].append(current_inactive_time)
-                            current_inactive_time = 0
+                        elif current_time_period == 'idle':
+                            # Switched from an idle to an active period.
+                            switches_idle_active += 1
+                            current_flow['flow_idle_times'].append(current_idle_time)
+                            current_idle_time = 0
                             current_time_period = 'active'
                             current_active_time += current_IAT
-                    elif current_IAT > current_flow['flow_threshold']: # inactive time
+                    elif current_IAT > current_flow['flow_threshold']: # idle time
                         if current_time_period == 'active':
-                            # Switched from an active to an inactive period
-                            switches_active_inactive += 1
+                            # Switched from an active to an idle period
+                            switches_active_idle += 1
                             current_flow['flow_active_times'].append(current_active_time)
                             current_active_time = 0
-                            current_time_period = 'inactive'
-                            current_inactive_time += current_IAT
-                        elif current_time_period == 'inactive':
-                            # Still in an inactive time period
-                            current_inactive_time += current_IAT
+                            current_time_period = 'idle'
+                            current_idle_time += current_IAT
+                        elif current_time_period == 'idle':
+                            # Still in an idle time period
+                            current_idle_time += current_IAT
                     else:
                         raise Exception("current_IAT is not <= and not > current flow threshold. This should not happen.!")
 
@@ -264,21 +264,21 @@ class extract_features():
                 current_flow['flow_active_times_percentage'] = 0
                 current_flow['flow_idle_times_percentage'] = 0
 
-                # flow switches active - inactive / inactive - active and ration
-                current_flow['flow_switch_active-inactive'] = 0
-                current_flow['flow_switch_inactive-active'] = 0
+                # flow switches active - idle / idle - active and ration
+                current_flow['flow_switch_active-idle'] = 0
+                current_flow['flow_switch_idle-active'] = 0
                 current_flow['flow_switch_ration'] = 0
 
-            # flow switches active - inactive / inactive - active and ration
-            current_flow['flow_switch_active-inactive'] = switches_active_inactive
-            current_flow['flow_switch_inactive-active'] = switches_inactive_active
+            # flow switches active - idle / idle - active and ration
+            current_flow['flow_switch_active-idle'] = switches_active_idle
+            current_flow['flow_switch_idle-active'] = switches_idle_active
             # ratio
-            if current_flow['flow_switch_active-inactive'] != 0 and current_flow['flow_switch_inactive-active'] != 0:
-                current_flow['flow_switch_ratio_active-inactive'] = current_flow['flow_switch_active-inactive'] / current_flow['flow_switch_inactive-active']
-                current_flow['flow_switch_ratio_inactive-active'] = current_flow['flow_switch_inactive-active'] / current_flow['flow_switch_active-inactive']
+            if current_flow['flow_switch_active-idle'] != 0 and current_flow['flow_switch_idle-active'] != 0:
+                current_flow['flow_switch_ratio_active-idle'] = current_flow['flow_switch_active-idle'] / current_flow['flow_switch_idle-active']
+                current_flow['flow_switch_ratio_idle-active'] = current_flow['flow_switch_idle-active'] / current_flow['flow_switch_active-idle']
             else:
-                current_flow['flow_switch_ratio_active-inactive'] = 0
-                current_flow['flow_switch_ratio_inactive-active'] = 0
+                current_flow['flow_switch_ratio_active-idle'] = 0
+                current_flow['flow_switch_ratio_idle-active'] = 0
 
             # flow payload switch ration
             if current_flow['flow_total_packets'] == 1:
@@ -305,6 +305,9 @@ class extract_features():
             
             # reset features for the current flow
             self.__reset_features()
+
+            # extract loose features
+            self.__extract_loose_features(key, current_flow)
 
             # extract statistical features
             self.__extract_statistical_features(current_flow)
@@ -342,14 +345,30 @@ class extract_features():
 
         self.__features = {
             # START Loose features
-            'flow_id': 0, # a flow id that uniquely identifies the flow
             'ip_A': None, # ip for endpoint A. can be source/destination
             'port_A': None, # prot for endpoint A.
             'ip_B': None, # ip for endpoint B. can be source/destination.
             'port_B': None, # port for endpoint B.
+            'flow_direction': None, # flow direction. can be forward/reversed
             'flow_protocol': None, # For Netflix, mostly, is TCP or udp
-            'flow_duration': 0, # whole flow duration, in seconds
+            'flow_total_packets': 0, # Number of total packets from a flow.
+            'flow_total_bytes': 0, # Number of total bytes of a flow.
+            'flow_packet_sizes': None, # the packet sizes of the flow.
             # END loose features
+
+            # START time based features
+            'flow_duration':0, # total duration of the flux
+            'flow_inter_arrival_times': None, # list that holds all flow inter arrival times.
+            'flow_relative_times': None, # list that hold the time difference between the current packet and the first packet(beginning of the flow).
+            'flow_active_times': None, # the periods of time where network activity exists, based on a threshold
+            'flow_idle_times': None, # the periods of time where there is no network activity/very low network activity, based on a threshold
+            'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
+            'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
+            'flow_switch_active-idle': 0, # the number of passes from active to idle periods of time
+            'flow_switch_idle-active': 0, # the number of passes from idle to active periods of time
+            'flow_switch_ratio_active-idle': 0, # ration between flow_switch_active-idle / flow_switch_idle-active.
+            'flow_switch_ratio_idle-active': 0, # ration between flow_switch_idle-active / flow_switch_active-idle.
+            # END time based features
 
             # START Statistical features
             'flow_packet_sizes_avg': 0, # flow packet sizes average
@@ -432,7 +451,7 @@ class extract_features():
             - minimum
             - maximum
 
-        where data is a list that can be: packet sizes, relative times, IAT's, active times, inactive times
+        where data is a list that can be: packet sizes, relative times, IAT's, active times, idle times
         """
         if not isinstance(data, np.ndarray):
             data = np.array(data)
@@ -600,3 +619,14 @@ class extract_features():
         self.__features['flow_skewness_inter_arrival_times'] = inter_arrival_times_skewness
         self.__features['flow_skewness_active_times'] = active_times_skewness
         self.__features['flow_skewness_idle_times'] = idle_times_skewness
+
+    def __extract_loose_features(self, key, current_flow):
+        # key = ((ip1, port1), (ip2, port2), direction, protocol)
+        self.__features['ip_A'] = key[0][0]
+        self.__features['port_A'] = key[0][1]
+        self.__features['ip_B'] = key[1][0]
+        self.__features['port_B'] = key[1][1]
+        self.__features['flow_direction'] = key[2]
+        self.__features['flow_protocol'] = key[3]
+        self.__features['flow_total_packets'] = current_flow['flow_total_packets']
+        self.__features['flow_total_bytes'] = current_flow['flow_total_bytes']
