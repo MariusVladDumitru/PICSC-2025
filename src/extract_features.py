@@ -2,10 +2,10 @@ import pandas as pd
 import numpy as np
 from os.path import exists
 from collections import defaultdict
-#from scipy.stats import kurtosis, skew
 from astropy.timeseries import LombScargle
-from icecream import ic
 from scipy.stats import kurtosis, skew
+
+from icecream import ic
 
 
 class extract_flows():
@@ -392,6 +392,20 @@ class extract_features():
             'flow_lomb_scargle_slope': 0, # Lomb-Scargle slope
             'flow_lomb_scargle_zcr': 0, # Lomb-Scargle zero crossing rate
             # END Lomb-Scargle periodgram features
+
+            # START kurtosis and skewness extracted from packet_sizes, IAT's, active times, idle times.
+            # kurtosis
+            'flow_kurtosis_packet_sizes': 0, # kurtosis calculated with scipy package from packet_sizes sequence.
+            'flow_kurtosis_inter_arrival_times': 0, # kurtosis calculated with scipy package from inter_arrival_times sequence.
+            'flow_kurtosis_active_times': 0, # kurtosis calculated with scipy package from active_times sequence.
+            'flow_kurtosis_idle_times': 0, # kurtosis calculated with scipy package from idle_times sequence.
+
+            # skewness
+            'flow_skewness_packet_sizes': 0, # skewness calculated with scipy package from packet_sizes sequence.
+            'flow_skewness_inter_arrival_times': 0, # skewness calculated with scipy package from inter_arrival_times sequence.
+            'flow_skewness_active_times': 0, # skewness calculated with scipy package from active_times sequence.
+            'flow_skewness_idle_times': 0, # skewness calculated with scipy package from idle_times sequence.
+            # END kurtosis and skewness extracted from packet_sizes, IAT's, active times, idle times.
         }
 
     def __write_to_csv(self):
@@ -549,14 +563,40 @@ class extract_features():
         - packet sizez
         using scipy package
         """
+        len_packet_sizes = len(current_flow['flow_packet_sizes'])
+        len_inter_arrival_times = len(current_flow['flow_inter_arrival_times'])
+        len_active_times = len(current_flow['flow_active_times'])
+        len_idle_times = len(current_flow['flow_idle_times'])
+        prag_len_kurtosis = 4
+        prag_len_skewness = 3
         # kurtosis
-        packet_sizes_kurtosis = float(kurtosis(current_flow['flow_packet_sizes']))
-        inter_arrival_times_kurtosis = float(kurtosis(current_flow['flow_inter_arrival_times']))
-        active_times_kurtosis = float(kurtosis(current_flow['flow_active_times']))
-        idle_times_kurtosis = float(kurtosis(current_flow['flow_idle_times']))
+        if len_packet_sizes >= prag_len_kurtosis and len_inter_arrival_times >= prag_len_kurtosis and len_active_times >= prag_len_kurtosis and len_idle_times >= prag_len_kurtosis:
+            packet_sizes_kurtosis = float(kurtosis(current_flow['flow_packet_sizes']))
+            inter_arrival_times_kurtosis = float(kurtosis(current_flow['flow_inter_arrival_times']))
+            active_times_kurtosis = float(kurtosis(current_flow['flow_active_times']))
+            idle_times_kurtosis = float(kurtosis(current_flow['flow_idle_times']))
+        else:
+            packet_sizes_kurtosis = 0
+            inter_arrival_times_kurtosis = 0
+            active_times_kurtosis = 0
+            idle_times_kurtosis = 0
 
         # skewness
-        packet_sizes_skewness = float(skew(current_flow['flow_packet_sizes']))
-        inter_arrival_times_skewness = float(skew(current_flow['flow_inter_arrival_times']))
-        active_times_skewness = float(skew(current_flow['flow_active_times']))
-        idle_times_skewness = float(skew(current_flow['flow_idle_times']))
+        if len_packet_sizes >= prag_len_skewness and len_inter_arrival_times >= prag_len_skewness and len_active_times >= prag_len_skewness and len_idle_times >= prag_len_skewness:
+            packet_sizes_skewness = float(skew(current_flow['flow_packet_sizes']))
+            inter_arrival_times_skewness = float(skew(current_flow['flow_inter_arrival_times']))
+            active_times_skewness = float(skew(current_flow['flow_active_times']))
+            idle_times_skewness = float(skew(current_flow['flow_idle_times']))
+        else:
+            packet_sizes_skewness = 0
+            inter_arrival_times_skewness = 0
+            active_times_skewness = 0
+            idle_times_skewness = 0
+        self.__features['flow_kurtosis_packet_sizes'] = packet_sizes_kurtosis
+        self.__features['flow_kurtosis_inter_arrival_times'] = inter_arrival_times_kurtosis
+        self.__features['flow_kurtosis_active_times'] = active_times_kurtosis
+        self.__features['flow_kurtosis_idle_times'] = idle_times_kurtosis
+        self.__features['flow_skewness_packet_sizes'] = packet_sizes_skewness
+        self.__features['flow_skewness_inter_arrival_times'] = inter_arrival_times_skewness
+        self.__features['flow_skewness_active_times'] = active_times_skewness
+        self.__features['flow_skewness_idle_times'] = idle_times_skewness
