@@ -41,11 +41,11 @@ def create_dataset(dataset_type):
     # go over each pcap/pcapng file and extract features
     for file in listdir(dataset):
         # reading pcaps
-        pcaps_packets = read_packets(dataset + file) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
+        pcaps_packets, is_netflix_traffic = read_packets(dataset + file) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
 
         # Extracting network flows
         print(f'[*] Extacting network flows from file {file}')
-        flows = ExtractFlows(pcaps_packets)
+        flows = ExtractFlows(pcaps_packets, is_netflix_traffic)
         print(f'[*] Finished extracting network flows from file {file}')
 
         # Extracting model features

@@ -160,6 +160,9 @@ class ExtractMLFeatures():
             # extract temporal kurtosis and skewness
             self.__extract_temporal_kurtosis_skewness(current_flow)
 
+            # traffic label
+            self.__features['traffic_label'] = current_flow['flow_traffic_label']
+
             # At the end append features to feature list and write to csv
             self.__model_features_list.append(self.__features)
             self.__write_to_csv()
@@ -276,6 +279,9 @@ class ExtractMLFeatures():
             'flow_skewness_active_times': 0, # skewness calculated with scipy package from active_times sequence.
             'flow_skewness_idle_times': 0, # skewness calculated with scipy package from idle_times sequence.
             # END kurtosis and skewness extracted from packet_sizes, IAT's, active times, idle times.
+
+            # Label
+            'traffic_label': -1 # This is the label of the data instance. Coding: 1 -> Netflix traffic. 0 -> Other type of traffic.
         }
 
     def __write_to_csv(self):
@@ -291,7 +297,7 @@ class ExtractMLFeatures():
         else:
             # csv file has no header
             df.to_csv(self.__csv_name, mode='a', header=False, index=False)
-        print(f"[*] Features where successfully saved in file: dataset/ + {self.__csv_name}")
+        print(f"[*] Features where successfully saved in file: {self.__csv_name}")
 
 
     def __calculate_statistics(self, data):
@@ -485,7 +491,7 @@ class ExtractMLFeatures():
         if direction == "forward":
             self.__features['flow_direction'] = 0
         elif direction == "reversed":
-            self.__featuress['flow_direction'] = 1
+            self.__features['flow_direction'] = 1
         else:
             self.__features['flow_direction'] = -1
 
@@ -493,13 +499,7 @@ class ExtractMLFeatures():
         # TCP -> 0
         # UDP -> 1
         # anything else -1
-        protocol = key[3]
-        if protocol == "TCP":
-            self.__features['flow_protocol'] = 0
-        elif protocol == "UDP":
-            self.__features['flow_protocol'] = 1
-        else:
-            self.__features['flow_protocol'] = -1
+        self.__features['flow_protocol'] = key[3]
         self.__features['flow_total_packets'] = current_flow['flow_total_packets']
         self.__features['flow_total_bytes'] = current_flow['flow_total_bytes']
         self.__features['flow_packet_sizes'] = current_flow['flow_packet_sizes']

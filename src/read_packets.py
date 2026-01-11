@@ -1,6 +1,8 @@
 from scapy.all import rdpcap, IP, TCP, UDP
 from os.path import exists
 
+#from icecream import ic
+
 def read_packets(file):
     """
     Extract network packets from a pcap or pcapng file with traffic.
@@ -16,7 +18,11 @@ def read_packets(file):
     """
     if not exists(file):
         raise FileNotFoundError(f'File not found {file}')
-
+    split_file = file.split('/')
+    pcap_name = split_file[-1]
+    is_netflix_traffic = 0 # False
+    if 'netflix' in pcap_name:
+        is_netflix_traffic = 1 # True
     # Read .pcap or pcapng file
     packet_list = []
     packets = rdpcap(file)
@@ -33,11 +39,12 @@ def read_packets(file):
             # protocol
             # 6 is TCP
             if packet[IP].proto == 6:
-                proto = 'TCP'
+                proto = 0 # TCP protocol
             # 17 is UDP
             elif packet[IP].proto == 17:
-                proto = 'UDP'
-
+                proto = 1 # UDP protocol
+            else:
+                proto = -1 # any other protocol
             # source port
             # 6 is TCP
             # 17 is UDP
@@ -49,7 +56,7 @@ def read_packets(file):
             dst_port = packet.dport
 
             packet_list.append((packet, (src_ip, src_port), (dst_ip, dst_port), proto))
-    return packet_list
+    return packet_list, is_netflix_traffic
 
 if __name__ == "__main__":
     pass

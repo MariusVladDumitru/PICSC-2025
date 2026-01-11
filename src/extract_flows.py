@@ -10,7 +10,7 @@ class ExtractFlows():
           Avoids error of type: last packet of capture file x, first packet of capture file x+1
     """
 
-    def __init__(self, packet_list):
+    def __init__(self, packet_list, is_netflix_traffic):
         """
         Class constructor.
         :param packet_list: a list of tuples.
@@ -26,6 +26,7 @@ class ExtractFlows():
         """
 
         self.__packet_list = packet_list
+        self.__is_netflix_traffic = is_netflix_traffic
         self.__extract_flows()
 
     def __reset_flows(self):
@@ -72,7 +73,8 @@ class ExtractFlows():
             'flow_switch_idle-active': 0, # OK the number of passes from idle to active periods of time
             'flow_switch_ratio_active-idle': 0, # OK ration between flow_switch_active-idle / flow_switch_idle-active.
             'flow_switch_ratio_idle-active': 0, # OK ration between flow_switch_idle-active / flow_switch_active-idle.
-            'flow_lomb_scargle_valid_features': True # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
+            'flow_lomb_scargle_valid_features': True, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
+            'flow_traffic_label': -1 # This is the label of the data instance. Coding: 1 -> Netflix traffic. 0 -> Other type of traffic.
         })
 
     def get_flows(self):
@@ -147,6 +149,9 @@ class ExtractFlows():
             # Current packet IS the first packet of the flow, found the beginning of the flow.
             if current_flow['flow_start_time'] is None:
                 current_flow['flow_start_time'] = packet_timestamp
+
+                # traffic type label
+                current_flow['flow_traffic_label'] = self.__is_netflix_traffic
             else:
                 # current packet IS NOT the first one in the flow(NOT the beginning of the flow).
                 # Calculate relative time from the beginning of the flow(first packet) to the current packet
