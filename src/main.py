@@ -3,9 +3,10 @@ from os.path import exists
 from icecream import ic
 
 from read_packets import read_packets
-from extract_features import extract_flows, extract_features
+from extract_flows import ExtractFlows
+from extract_ml_features import ExtractMLFeatures
 
-def create_csv(dataset_type):
+def create_dataset(dataset_type):
     """
     Creates csv file that contains the instances of data for the AI model.
     NONVPN_dataset.csv: instances of data extracted from NONVPN traffic.
@@ -38,15 +39,20 @@ def create_csv(dataset_type):
 
     # go over each pcap/pcapng file and extract features
     for file in listdir(dataset):
-        print(f'[*] Extacting network flows from file {file}')
+        # reading pcaps
         pcaps_packets = read_packets(dataset + file) # read_packets(dataset + file) => all packets extracted from A SINGLE pcap/pcapng file.
-        file_flows = extract_flows(pcaps_packets)
-        #ic(file_flows.get_flows())
+
+        # Extracting network flows
+        print(f'[*] Extacting network flows from file {file}')
+        flows = ExtractFlows(pcaps_packets)
+        print(f'[*] Finished extracting network flows from file {file}')
+
+        # Extracting model features
         print(f'[*] Extacting model features from file {file}')
-        extract_features(file_flows.get_flows(), 'dataset/' + csv_file)
+        ExtractMLFeatures(flows.get_flows(), 'dataset/' + csv_file)
         print(f'[*] Finished extacting model features from file {file}')
         print('\n')
 
 # execute this only if main is run directly (not imported)
 if __name__ == "__main__":
-    create_csv('NonVPN')
+    create_dataset('NonVPN')
