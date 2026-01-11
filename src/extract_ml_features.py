@@ -139,6 +139,9 @@ class ExtractMLFeatures():
             # extract time based features
             self.__extract_time_based_features(current_flow)
 
+            # extract behavior based features
+            self.__extract_behavior_based_features(current_flow)
+
             # extract statistical features
             self.__extract_statistical_features(current_flow)
 
@@ -496,3 +499,20 @@ class ExtractMLFeatures():
         self.__features['flow_switch_idle-active'] = current_flow['flow_switch_idle-active']
         self.__features['flow_switch_ratio_active-idle'] = current_flow['flow_switch_ratio_active-idle']
         self.__features['flow_switch_ratio_idle-active'] = current_flow['flow_switch_ratio_idle-active']
+
+    def __extract_behavior_based_features(self, current_flow):
+        self.__features['flow_forward_packets'] = current_flow['flow_forward_packets']
+        self.__features['flow_forward_bytes'] = current_flow['flow_forward_bytes']
+        self.__features['flow_forward_packets_percentage'] = current_flow['flow_forward_packets_percentage']
+        self.__features['flow_forward_bytes_percentage'] = current_flow['flow_forward_bytes_percentage']
+        self.__features['flow_reversed_packets'] = current_flow['flow_reversed_packets']
+        self.__features['flow_reversed_bytes'] = current_flow['flow_reversed_bytes']
+        self.__features['flow_reversed_packets_percentage'] = current_flow['flow_reversed_packets_percentage']
+        self.__features['flow_reversed_bytes_percentage'] = current_flow['flow_reversed_bytes_percentage']
+        self.__features['flow_payload_switches'] = current_flow['flow_payload_switches']
+        self.__features['flow_payload_switch_ratio'] = current_flow['flow_payload_switch_ratio']
+        self.__features['flow_zero_count_ratio_packet_sizes'] = current_flow['flow_zero_count_ratio_packet_sizes']
+        self.__features['flow_zero_count_ratio_relative_times'] = current_flow['flow_zero_count_ratio_relative_times']
+        self.__features['flow_zero_count_ratio_inter_arrival_times'] = current_flow['flow_zero_count_ratio_inter_arrival_times']
+        self.__features['flow_zero_count_ratio_active_times'] = current_flow['flow_zero_count_ratio_active_times']
+        self.__features['flow_zero_count_ratio_idle_times'] = current_flow['flow_zero_count_ratio_idle_times']
