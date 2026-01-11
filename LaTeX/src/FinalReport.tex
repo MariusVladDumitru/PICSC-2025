@@ -298,8 +298,12 @@
                     \item \textbf{Panta spectrală} $\rightarrow$ reprezintă panta periodgramei. Pantă negativă înseamnă că energia semnalului este concentrată la frecvențe joase, semnal periodic. Pantă pozitivă înseamnă că energia semnalului este concentrată la frecvențe înalte, prezintă comportament de tip burst. Pantă zero sau aproape de zero înseamnă comportament aproape de zgomot, distribuție plată.
                     \item \textbf{Numărul de treceri prin zero spectrale} $\rightarrow$ reprezintă numărul de schimbări de la valori pozitive la valori negative sau vice-versa.
                 \end{itemize}
-                Aceste trăsături le-am calculat pentru fluxurile cu un număr de pachete totale mai mare ca 8. Era necesar un astfel de prag pentru a putea efectua calculele.\\
-                Pe lângă trăsăturile extrase din periodgrama Lomb-Scargle, am calculat kurtosis-ul și skewness, folosind pachetul scipy, pentru secvențele: dimensiunile pachetelor, timpii IAT, timpii activi și timpii inactivi. De asemenea, pentru aceste secvențe, am stabilit două praguri, unul pentru kurtosis, celălalt pentru skewness ca să pot face calculele. Secvențele pentru calculul kurtosis trebuie să aibă minim 4 elemente, iar secvențele pentru skewness trebuie să aibă minim 3 elemente.
+                Aceste trăsături le-am calculat pentru fluxurile cu un număr de pachete totale mai mare sau egal cu 8. Era necesar un astfel de prag pentru a putea efectua calculele.\\
+                Pe lângă trăsăturile extrase din periodgrama Lomb-Scargle, am calculat kurtosis-ul și skewness, folosind pachetul scipy, pentru secvențele: dimensiunile pachetelor, timpii IAT, timpii activi și timpii inactivi.\\
+                Ca să pot face calculele, fără erori de python, a fost nevoie să stabilesc două praguri legate de lungimile secvențelor menționate mai sus.\\
+                Pentru a putea calcula kurtosis-ul pentru secvențele menționate, am stabilit un prag minim de 4 elemente pentru lungimile lor.\\
+                Pentru a putea calcula skewness-ul pentru secvențele menționate, am fixat un prag de minim 4 elemente pentru lungimile lor.
+                
         \end{enumerate}
 
     \section{Alegerea trăsăturilor inter-flux}
@@ -364,5 +368,13 @@
                     \item Numărul de treceri prin zero spectrale.
                 \end{itemize}
             \item Kurtosis-ul și skewness-ul, calculate folosind pachetul scipy, pentru secvențele: dimensiunile, pachetelor, timpii IAT, timpii activi, timpii inactivi.
+            
         \end{enumerate}
+        Praguri:\\
+        \begin{itemize}
+            \item Numărul minim de pachete pe care trebuie să-l conțină un flux pentru a putea extrage trăsături: 4
+            \item Numărul minim de pachete pe care trebuie să-l conțină un flux pentru a putea extrage trăsăturile de frecvență bazate pe periodgrama Lomb-Scargle: 8
+            \item Pentru calculul kurtosis-ului și skewness-ul pentru secvențele: dimensiunile pachetelor, timpii IAT, timpii activi, timpii inactivi; am stabilit o lungime minimă a acestor secvențe la 4 elemente.
+        \end{itemize}
+        Pragurile le-am stabilit experimental, am rulat proiectul de repetate ori și m-am uitat la datele finale din .csv.
 \end{document}
