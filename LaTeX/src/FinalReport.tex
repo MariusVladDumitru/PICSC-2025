@@ -129,6 +129,7 @@
                 \item vpn\_netflix\_A.pcap
             \end{itemize}
     \end{itemize}
+    Nu am folosit fisierele: ftps\_down\_1a.pcap, ftps\_down\_1b.pcap, scp1.pcapng pentru că aveau dimensiunea prea mare(3 și 5 GB).
 
     \section{Definirea noțiunii de flux(flow) de pachete de trafic de rețea}
         \label{Def:NetworkFlux}
@@ -315,10 +316,10 @@
         \begin {enumerate}
             \item Trăsături cu caracter general(loose features): [\ref{Flow_Features:Loose}]
                 \begin{itemize}
-                    \item ip sursă, port sursă.
-                    \item ip destinație, port destinație.
-                    \item sens(direction).
-                    \item protocol
+                    \item port sursă.
+                    \item port destinație.
+                    \item sens(direction). Codarea este: 0 $\rightarrow$"forward", 1$\rightarrow$"reversed", -1$\rightarrow$orice altceva.
+                    \item protocol. Codarea este: 0$\rightarrow$"TCP", 1$\rightarrow$"UDP, -1$\rightarrow$orice altceva.
                     \item Numărul total de pachete din flux.
                     \item Dimensiunea (în bytes) a fluxului.
                     \item Dimensiunile pachetelor, în octeți.
@@ -326,10 +327,6 @@
             \item Trăsături bazate pe secvențe de timp: [\ref{Flow_Features:Time-Based}]
                 \begin{itemize}
                     \item Durata totală a fluxului.
-                    \item Timpii de sosire între pachete - inter-arrival times (IAT).
-                    \item Timpii relativi de sosire ai pachetelor - relative times.
-                    \item Timpii de activitate - active times.
-                    \item Timpii de inactivitate - idle times.
                     \item Procentul timpilor de activitate.
                     \item Procentul timpilor de inactivitate.
                     \item Numărul comutărilor între timpii active$\rightarrow$idle.
