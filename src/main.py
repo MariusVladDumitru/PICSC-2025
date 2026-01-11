@@ -1,5 +1,6 @@
 from os import listdir, remove
 from os.path import exists
+import pandas as pd
 from icecream import ic
 
 from read_packets import read_packets
@@ -53,6 +54,22 @@ def create_dataset(dataset_type):
         print(f'[*] Finished extacting model features from file {file}')
         print('\n')
 
+def read_csv(dataset_type):
+    match dataset_type:
+        case 'NonVPN':
+            csv_file = 'NONVPN_dataset.csv'
+
+        case 'VPN':
+            csv_file = 'VPN_dataset.csv'
+        case _:
+            raise ValueError('Dataset Type can only be NonVPN or VPN')
+
+    df = pd.read_csv('dataset/' + csv_file)
+    return df
+
 # execute this only if main is run directly (not imported)
 if __name__ == "__main__":
-    create_dataset('NonVPN')
+    dataset_type = 'NonVPN'
+    create_dataset(dataset_type)
+    dataset = read_csv(dataset_type)
+    #train, val
