@@ -136,6 +136,9 @@ class ExtractMLFeatures():
             # extract loose features
             self.__extract_loose_features(key, current_flow)
 
+            # extract time based features
+            self.__extract_time_based_features(current_flow)
+
             # extract statistical features
             self.__extract_statistical_features(current_flow)
 
@@ -185,10 +188,10 @@ class ExtractMLFeatures():
 
             # START time based features
             'flow_duration':0, # total duration of the flux
-            'flow_inter_arrival_times': None, # list that holds all flow inter arrival times.
-            'flow_relative_times': None, # list that hold the time difference between the current packet and the first packet(beginning of the flow).
-            'flow_active_times': None, # the periods of time where network activity exists, based on a threshold
-            'flow_idle_times': None, # the periods of time where there is no network activity/very low network activity, based on a threshold
+            'flow_inter_arrival_times': [0], # list that holds all flow inter arrival times.
+            'flow_relative_times': [0], # list that hold the time difference between the current packet and the first packet(beginning of the flow).
+            'flow_active_times': [0], # the periods of time where network activity exists, based on a threshold
+            'flow_idle_times': [0], # the periods of time where there is no network activity/very low network activity, based on a threshold
             'flow_active_times_percentage': 0, # (sum of all flow_active_times) / flow_duration) * 100
             'flow_idle_times_percentage': 0, # ((sum of all flow_idle_times) / flow_duration) * 100
             'flow_switch_active-idle': 0, # the number of passes from active to idle periods of time
@@ -475,3 +478,21 @@ class ExtractMLFeatures():
         self.__features['flow_protocol'] = key[3]
         self.__features['flow_total_packets'] = current_flow['flow_total_packets']
         self.__features['flow_total_bytes'] = current_flow['flow_total_bytes']
+        self.__features['flow_packet_sizes'] = current_flow['flow_packet_sizes']
+
+    def __extract_time_based_features(self, current_flow):
+        self.__features['flow_duration'] = current_flow['flow_duration']
+        if len(current_flow['flow_inter_arrival_times']) > 0:
+            self.__features['flow_inter_arrival_times'] = current_flow['flow_inter_arrival_times']
+        if len(current_flow['flow_relative_times']) > 0:
+            self.__features['flow_relative_times'] = current_flow['flow_relative_times']
+        if len(current_flow['flow_active_times']) > 0:
+            self.__features['flow_active_times'] = current_flow['flow_active_times']
+        if len(current_flow['flow_idle_times']) > 0:
+            self.__features['flow_idle_times'] = current_flow['flow_idle_times']
+        self.__features['flow_active_times_percentage'] = current_flow['flow_active_times_percentage']
+        self.__features['flow_idle_times_percentage'] = current_flow['flow_idle_times_percentage']
+        self.__features['flow_switch_active-idle'] = current_flow['flow_switch_active-idle']
+        self.__features['flow_switch_idle-active'] = current_flow['flow_switch_idle-active']
+        self.__features['flow_switch_ratio_active-idle'] = current_flow['flow_switch_ratio_active-idle']
+        self.__features['flow_switch_ratio_idle-active'] = current_flow['flow_switch_ratio_idle-active']
