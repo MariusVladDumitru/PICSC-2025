@@ -193,7 +193,6 @@ class ExtractMLFeatures():
             'flow_protocol': None, # For Netflix, mostly, is TCP or udp
             'flow_total_packets': 0, # Number of total packets from a flow.
             'flow_total_bytes': 0, # Number of total bytes of a flow.
-            'flow_packet_sizes': None, # the packet sizes of the flow.
             # END loose features
 
             # START time based features
@@ -502,7 +501,6 @@ class ExtractMLFeatures():
         self.__features['flow_protocol'] = key[3]
         self.__features['flow_total_packets'] = current_flow['flow_total_packets']
         self.__features['flow_total_bytes'] = current_flow['flow_total_bytes']
-        self.__features['flow_packet_sizes'] = current_flow['flow_packet_sizes']
 
     def __extract_time_based_features(self, current_flow):
         self.__features['flow_duration'] = current_flow['flow_duration']

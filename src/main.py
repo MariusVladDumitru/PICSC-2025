@@ -1,6 +1,7 @@
 from os import listdir, remove
 from os.path import exists
 import pandas as pd
+import gc
 from icecream import ic
 
 from read_packets import read_packets
@@ -52,6 +53,7 @@ def create_dataset(dataset_type):
         print(f'[*] Extacting model features from file {file}')
         ExtractMLFeatures(flows.get_flows(), 'dataset/' + csv_file)
         print(f'[*] Finished extacting model features from file {file}')
+        gc.collect()
         print('\n')
 
 def read_csv(dataset_type):
