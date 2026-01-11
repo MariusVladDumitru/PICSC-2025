@@ -26,6 +26,10 @@ class ExtractMLFeatures():
         # each current_flow instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
         # extracts only intra-flow features.
         for key, current_flow in self.__flows.items():
+            # Flows has to have a minimal packet count so that i can extract features
+            flow_minimal_packets = 4
+            if current_flow['flow_total_packets'] < flow_minimal_packets:
+                continue
             # Calculate stuff that still needs to be calculated for the current flow.
             # Because this for takes each flow individually, more intra-flow stuff can be calculated here.
             current_flow_direction = key[2] # key = ((ip1, port1), (ip2, port2), direction, protocol)
@@ -122,7 +126,8 @@ class ExtractMLFeatures():
 
             # Lomb-Scargle Periodgram for current flow
             # Need at least 2 packets in the current flow to calculate Lomb-Scargle Periodgram features
-            if current_flow['flow_total_packets'] > 8: # the value here may need to be adjusted. This is so that the Lomb-Scargle features can be calculated
+            lomb_scargle_minimal_packets = 8
+            if current_flow['flow_total_packets'] >= lomb_scargle_minimal_packets: # the value here may need to be adjusted. This is so that the Lomb-Scargle features can be calculated
                 # frequency features extracted from the Lomb-Scargle Periodgram can be calculated
                 current_flow['flow_lomb_scargle_valid_features'] = True # set the flag to true
                 current_flow_LSP = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
@@ -438,10 +443,11 @@ class ExtractMLFeatures():
         len_inter_arrival_times = len(current_flow['flow_inter_arrival_times'])
         len_active_times = len(current_flow['flow_active_times'])
         len_idle_times = len(current_flow['flow_idle_times'])
-        prag_len_kurtosis = 4
-        prag_len_skewness = 3
+        temporal_kurtosis_min_len = 4
+        temporal_skewness_min_len = 4
+
         # kurtosis
-        if len_packet_sizes >= prag_len_kurtosis and len_inter_arrival_times >= prag_len_kurtosis and len_active_times >= prag_len_kurtosis and len_idle_times >= prag_len_kurtosis:
+        if len_packet_sizes >= temporal_kurtosis_min_len and len_inter_arrival_times >= temporal_kurtosis_min_len and len_active_times >= temporal_kurtosis_min_len and len_idle_times >= temporal_kurtosis_min_len:
             packet_sizes_kurtosis = float(kurtosis(current_flow['flow_packet_sizes']))
             inter_arrival_times_kurtosis = float(kurtosis(current_flow['flow_inter_arrival_times']))
             active_times_kurtosis = float(kurtosis(current_flow['flow_active_times']))
@@ -453,7 +459,7 @@ class ExtractMLFeatures():
             idle_times_kurtosis = 0
 
         # skewness
-        if len_packet_sizes >= prag_len_skewness and len_inter_arrival_times >= prag_len_skewness and len_active_times >= prag_len_skewness and len_idle_times >= prag_len_skewness:
+        if len_packet_sizes >= temporal_skewness_min_len and len_inter_arrival_times >= temporal_skewness_min_len and len_active_times >= temporal_skewness_min_len and len_idle_times >= temporal_skewness_min_len:
             packet_sizes_skewness = float(skew(current_flow['flow_packet_sizes']))
             inter_arrival_times_skewness = float(skew(current_flow['flow_inter_arrival_times']))
             active_times_skewness = float(skew(current_flow['flow_active_times']))
