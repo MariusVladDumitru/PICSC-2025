@@ -72,4 +72,6 @@ if __name__ == "__main__":
     dataset_type = 'NonVPN'
     create_dataset(dataset_type)
     dataset = read_csv(dataset_type)
-    #train, val
+    # 80% train / 20 % validation split
+    train_dataset = dataset.sample(frac=0.8, random_state=42) # training dataset
+    val_dataset = dataset.drop(train_dataset.index) # validation dataset
