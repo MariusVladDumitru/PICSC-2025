@@ -146,6 +146,7 @@ class ExtractMLFeatures():
             self.__extract_statistical_features(current_flow)
 
             # extract frequency features
+            # These may need to be normalized or deactivated entierly because i'm getting very high numbers. Something may not be right.
             # Extract Lomb-Scargle periodgram features only if flag is true
             if current_flow['flow_lomb_scargle_valid_features']:
                 self.__features['flow_lomb_scargle_valid_features'] = True
