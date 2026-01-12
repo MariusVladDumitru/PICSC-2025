@@ -129,10 +129,10 @@ class ExtractMLFeatures():
             lomb_scargle_minimal_packets = 8
             if current_flow['flow_total_packets'] >= lomb_scargle_minimal_packets: # the value here may need to be adjusted. This is so that the Lomb-Scargle features can be calculated
                 # frequency features extracted from the Lomb-Scargle Periodgram can be calculated
-                current_flow['flow_lomb_scargle_valid_features'] = True # set the flag to true
+                current_flow['flow_lomb_scargle_valid_features'] = 1 # set the flag to true. 1 is true
                 current_flow_LSP = LombScargle(current_flow['flow_packet_timestamps'], current_flow['flow_packet_sizes'])
             else:
-                current_flow['flow_lomb_scargle_valid_features'] = False # set the flag to true
+                current_flow['flow_lomb_scargle_valid_features'] = 0 # set the flag to false. 0 is false
             # --- END calculating stuff for the current flow that still needs to be calculated.
             
             # reset features for the current flow
@@ -153,8 +153,8 @@ class ExtractMLFeatures():
             # extract frequency features
             # These may need to be normalized or deactivated entierly because i'm getting very high numbers. Something may not be right.
             # Extract Lomb-Scargle periodgram features only if flag is true
-            if current_flow['flow_lomb_scargle_valid_features']:
-                self.__features['flow_lomb_scargle_valid_features'] = True
+            if current_flow['flow_lomb_scargle_valid_features'] == 1:
+                self.__features['flow_lomb_scargle_valid_features'] = 1
                 self.__extract_lomb_scargle_features(current_flow_LSP)
 
             # extract temporal kurtosis and skewness
@@ -247,7 +247,7 @@ class ExtractMLFeatures():
             # END Statistical features
 
             # START Lomb-Scargle periodgram features
-            'flow_lomb_scargle_valid_features': False, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
+            'flow_lomb_scargle_valid_features': 0, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
             'flow_lomb_scargle_power_avg': 0, # Lomb-Scargle power avg value
             'flow_lomb_scargle_power_std': 0, # Lomb-Scargle power std value
             'flow_lomb_scargle_power_min': 0, # Lomb-Scargle power min value
@@ -353,7 +353,7 @@ class ExtractMLFeatures():
         total_energy = cum_energy[-1]
         alpha = 0.85
         if total_energy == 0:
-            self.__features['flow_lomb_scargle_valid_features'] = False
+            self.__features['flow_lomb_scargle_valid_features'] = 0 # False
             return
         else:
             idx = np.searchsorted(cum_energy / total_energy, alpha)

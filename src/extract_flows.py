@@ -73,7 +73,7 @@ class ExtractFlows():
             'flow_switch_idle-active': 0, # OK the number of passes from idle to active periods of time
             'flow_switch_ratio_active-idle': 0, # OK ration between flow_switch_active-idle / flow_switch_idle-active.
             'flow_switch_ratio_idle-active': 0, # OK ration between flow_switch_idle-active / flow_switch_active-idle.
-            'flow_lomb_scargle_valid_features': True, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? True -> yes, they are, False -> No, they are not.
+            'flow_lomb_scargle_valid_features': 1, # Boolean Flag. Are the frequency features extracted from the Lomb-Scargle periodgram valid for this flow ? 1 -> True -> yes, they are, 0 -> False -> No, they are not.
             'flow_traffic_label': -1 # This is the label of the data instance. Coding: 1 -> Netflix traffic. 0 -> Other type of traffic.
         })
 
