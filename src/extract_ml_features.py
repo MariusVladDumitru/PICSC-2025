@@ -187,8 +187,6 @@ class ExtractMLFeatures():
 
         self.__features = {
             # START Loose features
-            'port_A': None, # prot for endpoint A.
-            'port_B': None, # port for endpoint B.
             'flow_direction': None, # flow direction. can be forward/reversed
             'flow_protocol': None, # For Netflix, mostly, is TCP or udp
             'flow_total_packets': 0, # Number of total packets from a flow.
@@ -479,9 +477,6 @@ class ExtractMLFeatures():
 
     def __extract_loose_features(self, key, current_flow):
         # key = ((ip1, port1), (ip2, port2), direction, protocol)
-        self.__features['port_A'] = key[0][1]
-        self.__features['port_B'] = key[1][1]
-
         # direction encoding:
         # forward -> 0
         # reversed -> 1
