@@ -3,6 +3,7 @@ import numpy as np
 from os.path import exists
 from astropy.timeseries import LombScargle
 from scipy.stats import kurtosis, skew
+from tqdm import tqdm
 
 from icecream import ic
 
@@ -25,7 +26,7 @@ class ExtractMLFeatures():
 
         # each current_flow instance in self.__flows is one network flow, a communication(connection) between 2 ip addresses, on a source and destination port via a certain protocol.
         # extracts only intra-flow features.
-        for key, current_flow in self.__flows.items():
+        for key, current_flow in tqdm(self.__flows.items()):
             # Flows has to have a minimal packet count so that i can extract features
             flow_minimal_packets = 4
             if current_flow['flow_total_packets'] < flow_minimal_packets:

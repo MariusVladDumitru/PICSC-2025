@@ -47,3 +47,6 @@ conda install conda-forge::scipy
 ```code
 conda install conda-forge::icecream
 ```
+```code
+conda install tqdm
+```

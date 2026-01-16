@@ -1,5 +1,6 @@
 # extract flows from pcapcs
 from collections import defaultdict
+from tqdm import tqdm
 
 class ExtractFlows():
     """
@@ -94,7 +95,7 @@ class ExtractFlows():
         """
 
         self.__reset_flows()
-        for packet in self.__packet_list:
+        for packet in tqdm(self.__packet_list):
             # packet protocol, size, timestamp.
             packet_protocol = packet[3]
             packet_size = len(packet[0])

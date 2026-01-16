@@ -18,6 +18,7 @@ def read_packets(file):
     """
     if not exists(file):
         raise FileNotFoundError(f'File not found {file}')
+    print(f'Started reading packets from {file}')
     split_file = file.split('/')
     pcap_name = split_file[-1]
     is_netflix_traffic = 0 # False
@@ -56,6 +57,7 @@ def read_packets(file):
             dst_port = packet.dport
 
             packet_list.append((packet, (src_ip, src_port), (dst_ip, dst_port), proto))
+    print(f'Finished reading packets from {file}')
     return packet_list, is_netflix_traffic
 
 if __name__ == "__main__":
