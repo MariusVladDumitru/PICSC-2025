@@ -294,8 +294,6 @@ class ExtractMLFeatures():
         else:
             # csv file has no header
             df.to_csv(self.__csv_name, mode='a', header=False, index=False)
-        print(f"[*] Features where successfully saved in file: {self.__csv_name}")
-
 
     def __calculate_statistics(self, data):
         """
@@ -522,3 +520,4 @@ class ExtractMLFeatures():
         self.__features['flow_zero_count_ratio_inter_arrival_times'] = current_flow['flow_zero_count_ratio_inter_arrival_times']
         self.__features['flow_zero_count_ratio_active_times'] = current_flow['flow_zero_count_ratio_active_times']
         self.__features['flow_zero_count_ratio_idle_times'] = current_flow['flow_zero_count_ratio_idle_times']
+
