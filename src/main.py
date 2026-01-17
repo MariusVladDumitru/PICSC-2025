@@ -74,6 +74,23 @@ if __name__ == "__main__":
     dataset_type = 'NonVPN'
     create_dataset(dataset_type)
     dataset = read_csv(dataset_type)
-    # 80% train / 20 % validation split
-    train_dataset = dataset.sample(frac=0.8, random_state=42) # training dataset
-    val_dataset = dataset.drop(train_dataset.index) # validation dataset
+    # Split features/labels while preserving CSV row order (no headers).
+    Y_dataset = dataset['traffic_label'].to_numpy()
+    X_dataset = dataset.drop(columns=['traffic_label']).to_numpy()
+    # 80% train / 20 % validation split (order-preserving)
+    split_index = int(len(X_dataset) * 0.8)
+    X_train = X_dataset[:split_index]
+    Y_train = Y_dataset[:split_index]
+    X_val = X_dataset[split_index:]
+    Y_val = Y_dataset[split_index:]
+
+    # Normalize features to [0, 1] using training-set min/max only.
+    train_min = X_train.min(axis=0)
+    train_max = X_train.max(axis=0)
+    denom = train_max - train_min
+    denom[denom == 0] = 1.0  # avoid division by zero for constant columns
+    X_train = (X_train - train_min) / denom
+    X_val = (X_val - train_min) / denom
+    X_train = X_train.clip(0.0, 1.0)
+    X_val = X_val.clip(0.0, 1.0)
+    ic(X_train, X_val)
