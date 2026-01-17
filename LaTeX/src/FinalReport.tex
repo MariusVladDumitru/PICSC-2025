@@ -129,8 +129,7 @@
                 \item vpn\_netflix\_A.pcap
             \end{itemize}
     \end{itemize}
-    Nu am folosit fisierele: ftps\_down\_1a.pcap, ftps\_down\_1b.pcap, scp1.pcapng pentru că aveau dimensiunea prea mare(3 și 5 GB).
-
+    
     \section{Definirea noțiunii de flux(flow) de pachete de trafic de rețea}
         \label{Def:NetworkFlux}
         În acest subcapitol am prezentat definiția unu flux(flow) de pachete de trafic de rețea. Am nevoie de această noțiune pentru a putea construi setul de date principal.\\
@@ -316,13 +315,10 @@
         \begin {enumerate}
             \item Trăsături cu caracter general(loose features): [\ref{Flow_Features:Loose}]
                 \begin{itemize}
-                    \item port sursă.
-                    \item port destinație.
                     \item sens(direction). Codarea este: 0 $\rightarrow$"forward", 1$\rightarrow$"reversed", -1$\rightarrow$orice altceva.
                     \item protocol. Codarea este: 0$\rightarrow$"TCP", 1$\rightarrow$"UDP, -1$\rightarrow$orice altceva.
                     \item Numărul total de pachete din flux.
                     \item Dimensiunea (în bytes) a fluxului.
-                    \item Dimensiunile pachetelor, în octeți.
                 \end{itemize}
             \item Trăsături bazate pe secvențe de timp: [\ref{Flow_Features:Time-Based}]
                 \begin{itemize}
@@ -373,5 +369,22 @@
             \item Numărul minim de pachete pe care trebuie să-l conțină un flux pentru a putea extrage trăsăturile de frecvență bazate pe periodgrama Lomb-Scargle: 8
             \item Pentru calculul kurtosis-ului și skewness-ul pentru secvențele: dimensiunile pachetelor, timpii IAT, timpii activi, timpii inactivi; am stabilit o lungime minimă a acestor secvențe la 4 elemente.
         \end{itemize}
-        Pragurile le-am stabilit experimental, am rulat proiectul de repetate ori și m-am uitat la datele finale din .csv.
+        Pragurile le-am stabilit experimental, am rulat proiectul de repetate ori și m-am uitat la datele finale din .csv.\\
+        Fluxuri unice asociate celor 4 fisiere pcap ale traficului de netflix nonvpn: 657. \\
+        657 * 3 = 1971 -> 3 times netflix flows.
+        youtube1.pcap -> 310 unique fluxes\\
+        youtube2.pcap -> 112 unique fluxes\\
+        youtube3.pcap -> 148 unique fluxes\\
+        youtube4.pcap -> 485 unique fluxes -> error when calculating LSB features\\
+        youtube5.pcap -> 223 unique fluxes\\
+        youtube6.pcap -> 84 unique fluxes\\
+        skype\_file7.pcapng ->  454 unique fluxed\\
+
+    \section{Clase dezechilibrate}
+        Cele două clase, trafic de netflix și oricare alt tip de trafic sunt puternic dezechilibrate. Există mult mai multe exemple de alt tip de trafic(înafară de netflix) față de exemplele din traficul de netflix.\\
+        Pentru a încerca să rezolv problema, nu am folosit toat pcap-urile din întreg setul de date ci am selectat anumite pcap-uri care formează clasa 0 (oricare alt tip de trafic) și cele 4 pcap-uri de netflix(clasa 1).\\
+        Pcap-urile folosite pentru clasa 0 (oricare alt tip de trafic, înafară de netflix) sunt: facebookchat3.pcapng, facebook\_video2a, scpDown1, scpDown2, scpDown3, scpDown4, scpDown5, scpDown6, scpUp1, scpUp2, scpUp3, scpUp5, scpUp6m sftp\_Down3a, sftp\_down\_3b, sftpDown1, sftpDown2, sftp\_up\_2a, sftpUp1, spotify1, spotify2, spotify3, spotify4, vimeo1, vimeo2, vimeo3, vimeo4, youtube1, youtube2, youtube3, youtube5, youtube6. Acestea alcătuiesc un număr de 3278 de exemple. Am încercat să selectez atât trafic asemănător cu netflix dar și trafic diferit.\\
+        Pentru clasa 1 (trafic de netflix), am folosit pcap-urile: netflix1, netflix2, netflix3, netflix4. Acestea alcătuiesc un număr de 657 exemple. Suplimentar, pentru a încerca să reduc gradul de dezechilibru, mi-am creat propriul pcap, my\_netflix1 cu un număr de 2159 exemple. În total clasa 1 conține 657 + 2159 = 2834 exemple de trafic de netflix.\\
+        Per total am obținut o proporție 3278 / 2834 de aprox. 1.16 ( nr\_exemple\_clasa\_0 / nr\_exemple\_clasa\_1), încercând astfel să reduc gradul de dezechilibru dintre cele două clase.\\
+        Pcap-ul meu my\_netflix1 l-am obținut prin captura de trafic de pe un calculator cu Arch-Linux, actualizat la zi, am încercat pe cât posibil să reduc traficul parazit rulând cât mai puține programe în background. Nu pot garanta că acesta nu conține trafic parazit, dar el este o minoritate, dominând traficul de netflix. Durata înregistrării traficului, în pcap, este de 4 ore, 2159 de fluxuri de rețea.
 \end{document}
