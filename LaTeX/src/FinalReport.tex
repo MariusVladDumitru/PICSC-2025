@@ -315,8 +315,8 @@
         \begin {enumerate}
             \item Trăsături cu caracter general(loose features): [\ref{Flow_Features:Loose}]
                 \begin{itemize}
-                    \item sens(direction). Codarea este: 0 $\rightarrow$"forward", 1$\rightarrow$"reversed", -1$\rightarrow$orice altceva.
-                    \item protocol. Codarea este: 0$\rightarrow$"TCP", 1$\rightarrow$"UDP, -1$\rightarrow$orice altceva.
+                    \item sens(direction). Codarea este: 0 $\rightarrow$"forward", 1$\rightarrow$"reversed".
+                    \item protocol. Codarea este: 0$\rightarrow$"TCP", 1$\rightarrow$"UDP. Orice alt tip de trafic, înafară de TCP și UDP, l-am considerat ca fiind trafic TCP, codat cu 0. Am făcut această aproximație pentru simplitate, pentru avea doar două tipuri de trafic, apreciind că, oricare alt tip de trafic cu exceptia TCP și UDP este minoritar(neglijabil).
                     \item Numărul total de pachete din flux.
                     \item Dimensiunea (în bytes) a fluxului.
                 \end{itemize}
@@ -363,22 +363,7 @@
             \item Kurtosis-ul și skewness-ul, calculate folosind pachetul scipy, pentru secvențele: dimensiunile, pachetelor, timpii IAT, timpii activi, timpii inactivi.
             
         \end{enumerate}
-        Praguri:\\
-        \begin{itemize}
-            \item Numărul minim de pachete pe care trebuie să-l conțină un flux pentru a putea extrage trăsături: 4
-            \item Numărul minim de pachete pe care trebuie să-l conțină un flux pentru a putea extrage trăsăturile de frecvență bazate pe periodgrama Lomb-Scargle: 8
-            \item Pentru calculul kurtosis-ului și skewness-ul pentru secvențele: dimensiunile pachetelor, timpii IAT, timpii activi, timpii inactivi; am stabilit o lungime minimă a acestor secvențe la 4 elemente.
-        \end{itemize}
-        Pragurile le-am stabilit experimental, am rulat proiectul de repetate ori și m-am uitat la datele finale din .csv.\\
-        Fluxuri unice asociate celor 4 fisiere pcap ale traficului de netflix nonvpn: 657. \\
-        657 * 3 = 1971 -> 3 times netflix flows.
-        youtube1.pcap -> 310 unique fluxes\\
-        youtube2.pcap -> 112 unique fluxes\\
-        youtube3.pcap -> 148 unique fluxes\\
-        youtube4.pcap -> 485 unique fluxes -> error when calculating LSB features\\
-        youtube5.pcap -> 223 unique fluxes\\
-        youtube6.pcap -> 84 unique fluxes\\
-        skype\_file7.pcapng ->  454 unique fluxed\\
+        Pragurile le-am stabilit experimental, am rulat proiectul de repetate ori și m-am uitat la rezultate. Pragurile le-am trecut în cod, fiecare într-o variabilă separată, denumită sugestiv.\\
 
     \section{Clase dezechilibrate}
         Cele două clase, trafic de netflix și oricare alt tip de trafic sunt puternic dezechilibrate. Există mult mai multe exemple de alt tip de trafic(înafară de netflix) față de exemplele din traficul de netflix.\\
@@ -387,4 +372,33 @@
         Pentru clasa 1 (trafic de netflix), am folosit pcap-urile: netflix1, netflix2, netflix3, netflix4. Acestea alcătuiesc un număr de 657 exemple. Suplimentar, pentru a încerca să reduc gradul de dezechilibru, mi-am creat propriul pcap, my\_netflix1 cu un număr de 2159 exemple. În total clasa 1 conține 657 + 2159 = 2834 exemple de trafic de netflix.\\
         Per total am obținut o proporție 3278 / 2834 de aprox. 1.16 ( nr\_exemple\_clasa\_0 / nr\_exemple\_clasa\_1), încercând astfel să reduc gradul de dezechilibru dintre cele două clase.\\
         Pcap-ul meu my\_netflix1 l-am obținut prin captura de trafic de pe un calculator cu Arch-Linux, actualizat la zi, am încercat pe cât posibil să reduc traficul parazit rulând cât mai puține programe în background. Nu pot garanta că acesta nu conține trafic parazit, dar el este o minoritate, dominând traficul de netflix. Durata înregistrării traficului, în pcap, este de 4 ore, 2159 de fluxuri de rețea.
+
+    \section{Împărțirea setului de date}
+        Setul de date rezultat este format din instanțe de date + valori țintă(etichete) ale acestora, toată informația fiind disponibilă într-un fișier .csv. Acest set de date, l-am împărțit în două subseturi, subsetul de antrenare și subsetul de validare. Subsetul de antrenare conține 80\% din cantitatea totală de exemple, iar subsetul de validare conține restul de 20\% rămase din cantitatea totală de exemple.\\
+        Mai întâi voi antrena modelul, voi măsura performanțele pe subsetul de antrenare, apoi voi măsura din nou performanțele modelului pe subsetul de validare.\\
+        De fiecare dată când creez cele două subsetul, nu voi lua mereu aceleași exemple, voi lua exemple random. Fac asta pentru a încerca să previn overfit-ul modelului, de la experiment la experiment.
+
+\chapter{Modelul cu Învățare automată}
+    \section{Normalizarea datelor}
+        Valorile trăsăturilor erau în diverse intervale, din acest motiv am fost nevoit să fac o normalizare a lor. Am ales normalizarea valorilor în intervalul [0, 1], am considerat că este cel mai ușor de lucrat. Am făcut normalizarea în main.py, funcția cross\_validation\_split.
+
+    \section{Modelul cu învățare automată}
+        Pentru modelul de ML, am folosit arbori de decizie(RandomForestClasifier) din pachetul scikit-learn, cu parametrii:
+        \begin{itemize}
+            \item n\_estimator= 300. Numărul de arbori de decizie.
+            \item class\_weight="balanced\_subsample". Adâncimea maximă a unui arbore de decizie.
+            \item random\_state=42
+            \item n\_jobs=-1. Să folosească toate core-urile procesorului.
+        \end{itemize}
+        Restul parametrilor au rămas la valorile implicite.\\
+        Am antrenat modelul folosind metoda fit al clasei RandomForestClasifier.\\
+        Pentru evaluarea modelului am folosit metricile:
+        \begin{itemize}
+            \item Acuratețe.
+            \item Precizie.
+            \item Recall.
+            \item F1.
+            \item Matricea de confuzie.
+        \end{itemize}
+        Pentru calculul lor am folosit, din pachetul sklearn.metric: accuracy\_score, precision\_recall\_fscore\_support, confusion\_matrix.
 \end{document}
