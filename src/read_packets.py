@@ -45,7 +45,7 @@ def read_packets(file):
             elif packet[IP].proto == 17:
                 proto = 1 # UDP protocol
             else:
-                proto = -1 # any other protocol
+                proto = 0 # I will consider any other protocol as being asimilated to the TCP Protocol. While studying the resulting .csv file, there is no other protocol listed.
             # source port
             # 6 is TCP
             # 17 is UDP
