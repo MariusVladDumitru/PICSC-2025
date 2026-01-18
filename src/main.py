@@ -124,22 +124,3 @@ if __name__ == "__main__":
     model = train_random_forest(X_train, Y_train, seed=42)
     metrics = evaluate_binary_classifier(model, X_val, Y_val)
     ic(metrics)
-
-
-    # # Train and evaluate a baseline model.
-    # model = train_random_forest(X_train, Y_train, seed=42)
-    # metrics = evaluate_binary_classifier(model, X_val, Y_val)
-    # ic(metrics)
-
-    # Example: loop over all folds and collect metrics (commented out for now).
-    # metrics = []
-    # for fold_idx, (X_train, Y_train, X_val, Y_val) in enumerate(folds):
-    #     # TODO: replace with real training/evaluation code.
-    #     # model = train_random_forest(X_train, Y_train, seed=42)
-    #     # fold_metrics = evaluate_binary_classifier(model, X_val, Y_val)
-    #     # fold_metrics["fold"] = fold_idx
-    #     metrics.append(fold_metrics)
-    # ic(metrics)
-
-    #If you’re training once:
-    #X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset, val_ratio=0.2, seed=42)
