@@ -10,10 +10,7 @@ from extract_flows import ExtractFlows
 from extract_ml_features import ExtractMLFeatures
 from model_training import (
     train_random_forest,
-    evaluate_binary_classifier,
-    train_torch_mlp,
-    evaluate_torch_mlp,
-    torch,
+    evaluate_binary_classifier
 )
 
 def create_dataset(dataset_type):
@@ -124,26 +121,15 @@ if __name__ == "__main__":
     X_dataset = dataset.drop(columns=['traffic_label']).to_numpy()
 
     X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
-    ic(X_train, Y_train, X_val, Y_val)
+    model = train_random_forest(X_train, Y_train, seed=42)
+    metrics = evaluate_binary_classifier(model, X_val, Y_val)
+    ic(metrics)
 
 
     # # Train and evaluate a baseline model.
     # model = train_random_forest(X_train, Y_train, seed=42)
     # metrics = evaluate_binary_classifier(model, X_val, Y_val)
     # ic(metrics)
-    #
-    # # Train and evaluate the PyTorch MLP model if PyTorch is available.
-    # if torch is None:
-    #     ic("PyTorch not installed; skipping MLP training/evaluation.")
-    # else:
-    #     torch_model, torch_history = train_torch_mlp(
-    #         X_train,
-    #         Y_train,
-    #         seed=42,
-    #         epochs=30,
-    #     )
-    #     torch_metrics = evaluate_torch_mlp(torch_model, X_val, Y_val)
-    #     ic(torch_metrics)
 
     # Example: loop over all folds and collect metrics (commented out for now).
     # metrics = []
