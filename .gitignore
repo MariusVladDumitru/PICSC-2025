@@ -6,8 +6,10 @@ dataset-archived
 dataset-unarchived
 
 # Ignore dataset folder for now.
-dataset
-
+dataset/NonVPN
+dataset/bla-bla
+dataset/VPN
+dataset/FileFlows.txt
 # __pycache__
 src/__pycache__
 
