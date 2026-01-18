@@ -45,7 +45,4 @@ def evaluate_binary_classifier(model, X_val, Y_val):
         "confusion_matrix": confusion_matrix(y_true, y_pred).tolist(),
     }
 
-    if hasattr(model, "predict_proba"):
-        y_prob = model.predict_proba(X_val)[:, 1]
-
     return metrics

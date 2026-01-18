@@ -3,6 +3,7 @@ from os.path import exists
 import pandas as pd
 import numpy as np
 import gc
+import matplotlib.pyplot as plt
 from icecream import ic
 
 from read_packets import read_packets
@@ -112,22 +113,57 @@ def cross_validation_split(X_dataset, Y_dataset, val_ratio=0.2, seed=None):
     return X_train, Y_train, X_val, Y_val
 
 def run_experiment(X_dataset, Y_dataset):
-    X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
-    model = train_random_forest(X_train, Y_train, seed=42)
-    metrics = evaluate_binary_classifier(model, X_val, Y_val)
-    ic(metrics)
-    print('\n')
+
+    return metrics
+
+def run_experiments(X_dataset, Y_dataset, num_experiments=5):
+    current_experiment = 1
+    while current_experiment <= num_experiments:
+        print(f'Experiment {current_experiment}')
+        X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
+        model = train_random_forest(X_train, Y_train, seed=42)
+        metrics = evaluate_binary_classifier(model, X_val, Y_val)
+        ic(metrics)
+        confusion = metrics.get("confusion_matrix")
+        if confusion is not None:
+            cm = np.array(confusion)
+            fig, ax = plt.subplots()
+            im = ax.imshow(cm, cmap=plt.cm.Blues)
+            ax.figure.colorbar(im, ax=ax)
+            ax.set(
+                title=f"Confusion Matrix plot for experiment {current_experiment}",
+                xlabel="Predicted label",
+                ylabel="True label",
+            )
+            ax.set_xticks(np.arange(cm.shape[1]))
+            ax.set_yticks(np.arange(cm.shape[0]))
+            ax.set_xticklabels([str(i) for i in range(cm.shape[1])])
+            ax.set_yticklabels([str(i) for i in range(cm.shape[0])])
+
+            thresh = cm.max() / 2.0 if cm.size else 0.0
+            for i in range(cm.shape[0]):
+                for j in range(cm.shape[1]):
+                    ax.text(
+                        j,
+                        i,
+                        format(cm[i, j], "d"),
+                        ha="center",
+                        va="center",
+                        color="white" if cm[i, j] > thresh else "black",
+                    )
+            fig.tight_layout()
+            plt.show()
+        current_experiment += 1
+        print('\n')
 
 # execute this only if main is run directly (not imported)
 if __name__ == "__main__":
     dataset_type = 'NonVPN'
-    #create_dataset(dataset_type)
+    create_dataset(dataset_type)
     dataset = read_csv(dataset_type)
     # Split features/labels while preserving CSV row order (no headers).
     Y_dataset = dataset['traffic_label'].to_numpy()
     X_dataset = dataset.drop(columns=['traffic_label']).to_numpy()
 
-    num_experiments = 5
-    while num_experiments >= 1:
-        run_experiment(X_dataset, Y_dataset)
-        num_experiments -= 1
+    #num_experiments = 6
+    run_experiments(X_dataset, Y_dataset)

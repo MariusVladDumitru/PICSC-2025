@@ -46,10 +46,13 @@ conda install conda-forge::scipy
 ```code
 conda install conda-forge::scikit-learn
 ```
-- For debugging:
 ```code
-conda install conda-forge::icecream
+conda install conda-forge::matplotlib
 ```
 ```code
 conda install tqdm
+```
+- For debugging:
+```code
+conda install conda-forge::icecream
 ```
