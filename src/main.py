@@ -112,26 +112,14 @@ def cross_validation_split(X_dataset, Y_dataset, val_ratio=0.2, seed=None):
 
     return X_train, Y_train, X_val, Y_val
 
-def run_experiment(X_dataset, Y_dataset):
-
-    return metrics
-
-def run_experiments(X_dataset, Y_dataset, num_experiments=5):
-    current_experiment = 1
-    while current_experiment <= num_experiments:
-        print(f'Experiment {current_experiment}')
-        X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
-        model = train_random_forest(X_train, Y_train, seed=42)
-        metrics = evaluate_binary_classifier(model, X_val, Y_val)
-        ic(metrics)
-        confusion = metrics.get("confusion_matrix")
-        if confusion is not None:
-            cm = np.array(confusion)
+def plot_confusion_matrix(confusion_matrix, current_experiment, subset):
+    if confusion_matrix is not None:
+            cm = np.array(confusion_matrix)
             fig, ax = plt.subplots()
             im = ax.imshow(cm, cmap=plt.cm.Blues)
             ax.figure.colorbar(im, ax=ax)
             ax.set(
-                title=f"Confusion Matrix plot for experiment {current_experiment}",
+                title=f"Confusion Matrix plot for experiment {current_experiment}, {subset}",
                 xlabel="Predicted label",
                 ylabel="True label",
             )
@@ -153,6 +141,28 @@ def run_experiments(X_dataset, Y_dataset, num_experiments=5):
                     )
             fig.tight_layout()
             plt.show()
+
+def run_experiments(X_dataset, Y_dataset, num_experiments=5):
+    current_experiment = 1
+    while current_experiment <= num_experiments:
+        print(f'Experiment {current_experiment}')
+        X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
+        model = train_random_forest(X_train, Y_train, seed=42)
+
+        # Performance on training subset
+        ic('Performance on training subset')
+        metrics = evaluate_binary_classifier(model, X_train, Y_train)
+        ic(metrics)
+        confusion_matrix = metrics.get("confusion_matrix")
+        plot_confusion_matrix(confusion_matrix, current_experiment, 'training subset')
+
+        # Performance on validation subset.
+        ic('Performance on validation subset')
+        metrics = evaluate_binary_classifier(model, X_val, Y_val)
+        ic(metrics)
+        confusion_matrix = metrics.get("confusion_matrix")
+        plot_confusion_matrix(confusion_matrix, current_experiment, 'validation subset')
+
         current_experiment += 1
         print('\n')
 
