@@ -111,6 +111,13 @@ def cross_validation_split(X_dataset, Y_dataset, val_ratio=0.2, seed=None):
 
     return X_train, Y_train, X_val, Y_val
 
+def run_experiment(X_dataset, Y_dataset):
+    X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
+    model = train_random_forest(X_train, Y_train, seed=42)
+    metrics = evaluate_binary_classifier(model, X_val, Y_val)
+    ic(metrics)
+    print('\n')
+
 # execute this only if main is run directly (not imported)
 if __name__ == "__main__":
     dataset_type = 'NonVPN'
@@ -120,7 +127,7 @@ if __name__ == "__main__":
     Y_dataset = dataset['traffic_label'].to_numpy()
     X_dataset = dataset.drop(columns=['traffic_label']).to_numpy()
 
-    X_train, Y_train, X_val, Y_val = cross_validation_split(X_dataset, Y_dataset)
-    model = train_random_forest(X_train, Y_train, seed=42)
-    metrics = evaluate_binary_classifier(model, X_val, Y_val)
-    ic(metrics)
+    num_experiments = 5
+    while num_experiments >= 1:
+        run_experiment(X_dataset, Y_dataset)
+        num_experiments -= 1

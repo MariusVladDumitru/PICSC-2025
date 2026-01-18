@@ -3,8 +3,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import (
     accuracy_score,
     precision_recall_fscore_support,
-    roc_auc_score,
-    confusion_matrix,
+    confusion_matrix
 )
 
 
@@ -48,6 +47,5 @@ def evaluate_binary_classifier(model, X_val, Y_val):
 
     if hasattr(model, "predict_proba"):
         y_prob = model.predict_proba(X_val)[:, 1]
-        metrics["roc_auc"] = float(roc_auc_score(y_true, y_prob))
 
     return metrics
