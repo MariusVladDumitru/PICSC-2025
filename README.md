@@ -43,6 +43,9 @@ conda install conda-forge::astropy
 ```code
 conda install conda-forge::scipy
 ```
+```code
+conda install conda-forge::scikit-learn
+```
 - For debugging:
 ```code
 conda install conda-forge::icecream
