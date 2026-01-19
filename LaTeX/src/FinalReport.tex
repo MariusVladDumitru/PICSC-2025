@@ -5,6 +5,8 @@
 \usepackage{hyperref} % used for adding URL's
 \usepackage{amsmath} % used for writing and numbering math/pseudomath formulas
 \usepackage{listings} % for source code citing
+\usepackage{graphicx} % for inserting images
+\usepackage{subcaption}
 
 %configs
 \setcounter{secnumdepth}{3} %depth
@@ -383,7 +385,7 @@
         Valorile trăsăturilor erau în diverse intervale, din acest motiv am fost nevoit să fac o normalizare a lor. Am ales normalizarea valorilor în intervalul [0, 1], am considerat că este cel mai ușor de lucrat. Am făcut normalizarea în main.py, funcția cross\_validation\_split.
 
     \section{Modelul cu învățare automată}
-        Pentru modelul de ML, am folosit arbori de decizie(RandomForestClasifier) din pachetul scikit-learn, cu parametrii:
+        Pentru modelul de ML, am folosit arbori de decizie(RandomForestClassifier) din pachetul scikit-learn, cu parametrii:
         \begin{itemize}
             \item n\_estimator= 300. Numărul de arbori de decizie.
             \item class\_weight="balanced\_subsample". Adâncimea maximă a unui arbore de decizie.
@@ -391,7 +393,7 @@
             \item n\_jobs=-1. Să folosească toate core-urile procesorului.
         \end{itemize}
         Restul parametrilor au rămas la valorile implicite.\\
-        Am antrenat modelul folosind metoda fit al clasei RandomForestClasifier.\\
+        Am antrenat modelul folosind metoda fit al clasei RandomForestClassifier.\\
         Pentru evaluarea modelului am folosit metricile:
         \begin{itemize}
             \item Acuratețe.
@@ -401,4 +403,111 @@
             \item Matricea de confuzie.
         \end{itemize}
         Pentru calculul lor am folosit, din pachetul sklearn.metric: accuracy\_score, precision\_recall\_fscore\_support, confusion\_matrix.
+
+    \section{Rezultate}
+        Am rulat un număr de 5 experimente, de fiecare dată, luând alte exemple pentru subseturile de antrenare și validare:\\
+        
+        Experiment 1 - rezultate subset de antrenare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp1_CM_Training.png}\\
+
+        Experiment 1 - rezultate subset de validare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+             0.9205 & 0.9473 & 0.8244 & 0.8816 \\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp1_CM_Validation.png}\\
+        
+        \newpage
+         Experiment 2 - rezultate subset de antrenare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+             0.9979 & 0.9943  & 1.0  & 0.9971\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp2_CM_Training.png}\\
+
+        Experiment 2 - rezultate subset de validare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+             0.9123 & 0.9823 & 0.7872 & 0.87401 \\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp2_CM_Validation.png}\\
+
+        \newpage
+         Experiment 3 - rezultate subset de antrenare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp3_CM_Training.png}\\
+
+        Experiment 3 - rezultate subset de validare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9424 & 0.9586 & 0.8787 & 0.9169\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp3_CM_Validation.png}\\
+
+        \newpage
+         Experiment 4 - rezultate subset de antrenare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp4_CM_Training.png}\\
+
+        Experiment 4 - rezultate subset de validare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9479 & 0.952 & 0.9015 & 0.92607\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp4_CM_Validation.png}\\
+
+        \newpage
+         Experiment 5 - rezultate subset de antrenare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.9986 & 0.9963 & 1.0 & 0.9981\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp5_CM_Training}\\
+
+        Experiment 5 - rezultate subset de validare\\
+        \begin{tabular}{c|c|c|c}
+            \hline
+            Acuratețe & Precizie & Recall & F1\\
+            \hline
+            0.917808 & 0.911504 & 0.8373 & 0.8728\\ 
+            \hline
+        \end{tabular}\\
+        \includegraphics[scale=0.4]{./images/Exp5_CM_Validation}\\
 \end{document}
