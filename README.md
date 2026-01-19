@@ -10,9 +10,6 @@
 - **docs** - helper documentation provided by the professor.
 - **final**- contains the final report and final presentation needed for evaluation.
 
-# Introduction
-Write a proper introduction here.
-
 # Setup
 - Download [Miniconda](https://www.anaconda.com/download/success)
 
