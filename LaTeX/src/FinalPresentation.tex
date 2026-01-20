@@ -26,35 +26,113 @@
 	\section{Introducere}
 		\begin{frame}
 			\frametitle{Introducere}
-		\end{frame}
-	
-	% ICSX dataset
-	\section{Setul de date ICSX}
+			\begin{itemize}
+				\item Model de învățare automată capabil să identifice un anumit tip de trafic ales.
+				\item Setul de date ICSX.
+				\item Am ales, pentru identificare, traficul de Netflix.
+				\item Limbajul python, pachete relevante.
+			\end{itemize}
+		\end{frame}	
+
+			% ICSX dataset
 		\begin{frame}
 			\frametitle{Setul de date ICSX}
+			\begin{itemize}
+				\item Trafic salvat în fișiere tip pcap/pcapng(Wireshard).
+				\item Trafic: video(netflix, youtube, vimeo, facebook video), audio(spotify, facebook audio), ftp, voip(skype), etc.
+				\item Etichetarea pe baza numelor fișierelor.
+			\end{itemize}
 		\end{frame}
 
+		% About Netflix Traffic
+		\begin{frame}
+			\frametitle{Traficul de Netflix}
+			\begin{itemize}
+				\item Multe conexiuni paralele.
+				\item Trafic în rafale (buffering).
+				\item Dominant sensul server-client.
+				\item Uzual, protocoalele TCP și UDP.
+			\end{itemize}
+		\end{frame}
+	
 	% Main project sections
 	\section{Etape Parcurse}
 		\begin{frame}
 			\frametitle{Etape Parcurse}
+			\begin{itemize}
+				\item Citire pachete din fișierele pcap.
+				\item Construcția fluxurilor din pachete.
+				\item Extragere trăsături intra-flux.
+				\item Extragerea valorilor instanțelor de date.
+				\item Construcția subseturilor de antrenare și validare din valorile instanțelor de date.
+				\item Scrierea și antrenarea modelului ML.
+				\item Vizualizarea rezultatelor.
+			\end{itemize}
 		\end{frame}
 
-	% Feature extractions
-	\section{Extragerea Trăsăturilor}
+		% Pcap reading
+	\section{Citire Pachete din fișiere pcap}
 		\begin{frame}
-			\frametitle{Extragerea Trăsăturilor}
+			\frametitle{Citire fișiere pcap}
+			\begin{itemize}
+				\item Pachetul scapy.
+				\item Tuplu $(pachet\_data, (src\_ip, src\_port), (dest\_ip, dest\_port), protocol)$.
+				\item $[tuplu\_pachet\_1, tuplu\_pachet\_2, .., tuplu\_pachet\_n]$ pentru fiecare fișier pcap citit.
+				\item Etichetarea traficului(Netflix - clasa 1, oricare alt tip - clasa 0)
+			\end{itemize}
 		\end{frame}
 
-	% ML model
-	\section{Modelul cu învățare automată}
+		% Network flux construction
+	\section{Fluxuri}
 		\begin{frame}
-			\frametitle{Modelul cu învățare automată}	
+			\frametitle{Construcție fluxuri}
+			\begin{itemize}
+				\item Descoperire fluxuri doar din pachetele citite dintr-un singur fișier .pcap. 
+				\item Flux: ((ip1, port1), (ip2, port2), sens, protocol)
+				\item Pentru fiecare fișier pcap citit, am iterat lista de pachete prezentată anterior.
+				\item Pentru fiecare tuplu din listă:
+					\begin{itemize}
+						\item Identificare cheie canonică:
+							\begin{itemize}
+								\item ip1, ip2, port1, port2, protocol - deja existente.
+								\item Sens de referință - "forward".
+								\item Sens opus - "reversed"
+								\item (ip1, port1) $<$ (ip2, port2)
+							\end{itemize}
+						\item Am descoperit fluxul asociat pachetului curent.
+						\item Am asociat eticheta preluată de la numele fișierului pcap.
+					\end{itemize}
+			\end{itemize}
 		\end{frame}
 
-	% Results
-	\section{Rezultate}
+		% Flux data
 		\begin{frame}
-			\frametitle{Rezultate}
+			\frametitle{Informații extrase din fluxuri}
+			\begin{itemize}
+				\item Dicționar, unde fiecare element este format din cheia canonică unică a fluxului și informații extrase.
+				\item Serie temporală(SFTS):
+						\begin{itemize}
+							\item Axa x - momentele de apariție ale fiecărui pachet din flux(timestamp)
+							\item Axa y - dimensiunile pachetelor.
+						\end{itemize}
+			\end{itemize}
+		\end{frame}
+
+		\begin{frame}
+				\frametitle{Informații extrase din fluxuri}
+			\center
+			\begin{tabular}{c}
+				\hline
+				Dimensiunea totală a fluxului.\\
+				\hline
+				Numărul total de pachete al fluxului.\\
+				\hline
+				line3\\
+				\hline
+				line4\\
+				\hline
+				line5\\
+				\hline
+			\end{tabular}
 		\end{frame}
 \end{document}
