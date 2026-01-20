@@ -237,6 +237,7 @@
     
     \section{Alegerea trăsăturilor intra-flux}
         Aceste tipuri de trăsături exprimă relațiile din interiorul unui singur flux. Sunt mai simple față de trăsăturile inter-flux.\\
+        Este important de precizat faptul că, fiecare fișier .pcap, în parte, reprezintă momente separate de captură. Astfel, fluxurile trebuiesc construite dintr-un singur moment de captură, deci dintr-un singur fișier .pcap, nu din mai multe. Cu alte cuvinte, am evitat explicit construcția fluxurilor de tipul: fluxul începe la finalul fișierului pcap x și continuă la începutul fișierului pcap x+1. Toate fluxurile extrase sunt asociate fișierului lor pcap originar (unul singur).\\
         Am ales dintre mai multe tipuri de trăsături:
         \begin{enumerate}
             \item \label{Flow_Features:Loose} Trăsături cu caracter general(loose features):
