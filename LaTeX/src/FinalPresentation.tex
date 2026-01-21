@@ -1,7 +1,10 @@
 % Sets this document as a beamer presentation
 \documentclass{beamer}
-% Use current active beamer themej
+% Use current active beamer theme
 \usetheme{Frankfurt}
+
+\usepackage{multirow}
+\usepackage{graphicx}
 
 % Hides bottom navigation buttons
 \setbeamertemplate{navigation symbols}{}
@@ -56,7 +59,6 @@
 		\end{frame}
 	
 	% Main project sections
-	\section{Etape Parcurse}
 		\begin{frame}
 			\frametitle{Etape Parcurse}
 			\begin{itemize}
@@ -71,7 +73,7 @@
 		\end{frame}
 
 		% Pcap reading
-	\section{Citire Pachete din fișiere pcap}
+	\section{Citire fișiere pcap}
 		\begin{frame}
 			\frametitle{Citire fișiere pcap}
 			\begin{itemize}
@@ -85,6 +87,17 @@
 		% Network flux construction
 	\section{Fluxuri}
 		\begin{frame}
+			\frametitle{Fluxuri}
+			\begin{itemize}
+				\item Construcție fluxuri.
+				\item Seria temporală.
+				\item Trăsături intraflux - generale și temporale.
+				\item Trăsături intraflux - de comportament.
+				\item Trăsături intraflux - statistice.
+				\item Trăsături intraflux - de frecvență
+			\end{itemize}
+		\end{frame}
+		\begin{frame}
 			\frametitle{Construcție fluxuri}
 			\begin{itemize}
 				\item Descoperire fluxuri doar din pachetele citite dintr-un singur fișier .pcap. 
@@ -96,7 +109,7 @@
 							\begin{itemize}
 								\item ip1, ip2, port1, port2, protocol - deja existente.
 								\item Sens de referință - "forward".
-								\item Sens opus - "reversed"
+								\item Sens opus - "reversed".
 								\item (ip1, port1) $<$ (ip2, port2)
 							\end{itemize}
 						\item Am descoperit fluxul asociat pachetului curent.
@@ -105,11 +118,11 @@
 			\end{itemize}
 		\end{frame}
 
-		% Flux data
+		% Flux construction
 		\begin{frame}
-			\frametitle{Informații extrase din fluxuri}
+			\frametitle{Serie Temporală}
 			\begin{itemize}
-				\item Dicționar, unde fiecare element este format din cheia canonică unică a fluxului și informații extrase.
+				\item Dicționar, unde fiecare element este format din cheia canonică unică a fluxului și trăsături intra-flux.
 				\item Serie temporală(SFTS):
 						\begin{itemize}
 							\item Axa x - momentele de apariție ale fiecărui pachet din flux(timestamp)
@@ -118,21 +131,299 @@
 			\end{itemize}
 		\end{frame}
 
+		% Intraflow features - general and temporal
 		\begin{frame}
-				\frametitle{Informații extrase din fluxuri}
+			\frametitle{Trăsături intraflux - generale și temporale}
 			\center
-			\begin{tabular}{c}
+			\begin{tabular}{|c|}
 				\hline
 				Dimensiunea totală a fluxului.\\
 				\hline
 				Numărul total de pachete al fluxului.\\
 				\hline
-				line3\\
+				Durata totală a fluxului.\\
 				\hline
-				line4\\
+				Timpii de sosire între pachete (IAT).\\
 				\hline
-				line5\\
+				Timpii relativi de sosire ai pachetelor.\\
+				\hline
+				Timpii de activitate și inactivitate.\\
+				\hline
+				Procentele timpilor de activitate și inactivitate.\\
+				\hline
+				Numărul comutărilor timpi activitate$\rightarrow$timpi inactivitate și invers.\\
+				\hline
+				Rapoartele nr. comutărilor timpi activitate$\rightarrow$inactivitate și invers.\\ 
 				\hline
 			\end{tabular}
+		\end{frame}
+
+		% Intraflow features - behavioral
+		\begin{frame}
+			\frametitle{Trăsături intraflux - comportamentale}
+			\begin{tabular}{|c|}
+				\hline
+				Numărul total de pachete transmise în sensul A$\rightarrow$B ("forward").\\
+				\hline
+				Dimensiunea totală transmisă în sensul A$\rightarrow$B ("forward").\\
+				\hline
+				Numărul total de pachete transmise în sensul B$\rightarrow$A ("reversed").\\
+				\hline
+				Dimensiunea totală transmisă în sensul B$\rightarrow$A ("reversed").\\
+				\hline
+				Procentele nr. de pachete transmise "forward" și "reversed".\\
+				\hline
+				Procentele dimensiunilor de trafic transmise "forward" și "reversed".\\
+				\hline
+				Raportul de comutare al lungimii pachetelor.\\
+				\hline
+				Rap. val. de zero: dim. pachete, IAT, t. relativi, t. activi, t. inactivi.\\
+				\hline
+			\end{tabular}
+		\end{frame}
+
+		% Intraflow statistical features
+		\begin{frame}
+			\frametitle{Trăsături intraflux - statistice}
+			\center
+			Media, mediana, minimul, maximul pentru secvențele: dim. pachetelor, timpi relativi, IAT, timpii activi, timpii inactivi.
+		\end{frame}
+		
+		% Lomb-Scargle features
+		\begin{frame}
+			\frametitle{Trăsături intraflux - Lomb Scargle}
+			\center
+			\begin{tabular}{|c|}
+				\hline
+				Minimul și maximul puterii.\\
+				\hline
+				Frecvența minimului și frecvența maximului puterii.\\
+				\hline
+				Media și mediana puterii.\\
+				\hline
+				Lățimea de bandă.\\
+				\hline
+				Energia, Centroidul, Periodicitatea, panta spectrală.\\
+				\hline
+				Skewness și kurtosis spectral.\\
+				\hline
+				Numărul de treceri prin zero.\\
+				\hline
+			\end{tabular}
+		\end{frame}
+
+		% Kurtosis and skewness for other sequences
+		\begin{frame}
+			\frametitle{Trăsături intraflux - skewness și kurtosis pentru alte secvențe.}
+			\center
+			Am calculat skewness și kurtosis pentru secvențele: dim. pachete, IAT, timpi activi și inactivi folosind pachetul scipy.
+		\end{frame}
+
+	% ML model section
+	\section{Model ML}
+		\begin{frame}
+			\frametitle{Model ML}
+			\begin{itemize}
+				\item Trăsături alese.
+				\item Dezechilibrul claselor.
+				\item Împărțirea în subseturi, normalizare.
+				\item Arhitectură
+				\item Rezultate
+			\end{itemize}
+		\end{frame}
+
+		%ML features
+		\begin{frame}
+			\frametitle{Trăsături model}
+			\begin{itemize}
+				\item Am folosit o parte din informațiile extrase dintr-un flux pentu antrenarea modelului.
+				\item Nu am folosit ip-uri, porturi, liste de numere(secvențe).
+			\end{itemize}
+		\end{frame}
+
+		% ML general features
+		\begin{frame}
+			\frametitle{Trăsături model - generale}
+			\center
+			\begin{tabular}{|c|}
+				\hline
+				Sensul. Codare: 0$\rightarrow$"forward", 1$\rightarrow$"reversed".\\
+				\hline
+				Protocol. Codare: 1$\rightarrow$UDP, 0$\rightarrow$TCP + orice alt tip de trafic.\\
+				\hline
+				Numărul total al pachetelor din flux.\\
+				\hline
+				Dimensiunea totală a fluxului.\\
+				\hline
+			\end{tabular}
+		\end{frame}
+
+		%ML time based featuresskewness și kurtosis pentru secvențele: dim pachete, IAT, timpi activi și inactivi folosind pachetul scipy.
+
+		\begin{frame}
+			\frametitle{Trăsături model - temporale}
+			\center
+			\begin{tabular}{|c|}
+				\hline
+				Durata totală a fluxului.\\
+				\hline
+				Procentele timpilor de activitate și inactivitate.\\
+				\hline
+				Numărul comutărilor timpi activi$\rightarrow$inactivi, inactivi$\rightarrow$activi.\\
+				\hline
+				Rapoartele numărului comutărilor.\\
+				\hline
+			\end{tabular}
+		\end{frame}
+
+			% ML behavior features
+		\begin{frame}
+			\frametitle{Trăsături model - comportamentale}
+			\center
+			\begin{tabular}{|c|}
+				\hline
+				Numărul total de pachete transmise, pentru fiecare sens în parte.\\
+				\hline
+				Dimensiunea totală, pentru fiecare sens în parte.\\
+				\hline
+				Procentul pachetelor, pentru fiecare sens în parte.\\
+				\hline
+				Procentul cantității de trafic, pentru fiecare sens în parte.\\
+				\hline
+				Raportul de comutare al lungimii pachetelor.\\
+				\hline
+				Rapoartele valorilor de zero: dim. pachet, IAT, t. activi, t. inactivi.\\
+				\hline
+			\end{tabular}
+		\end{frame}
+
+		% Intraflow statistical features
+		\begin{frame}
+			\frametitle{Trăsături model - statistice}
+			\center
+			Media, mediana, minimul, maximul pentru secvențele: dim. pachetelor, timpi relativi, IAT, timpii activi, timpii inactivi.
+		\end{frame}
+
+		% Model Frequency features
+		\begin{frame}
+			\frametitle{Trăsături model - de frecvență}
+			\begin{itemize}
+				\item Trăsăturile extrase din periodgrama Lomb-Scargle
+				\item Skewness și Kurtosis pentru secvențele: dim. pachete, IAT, timpi activi și inactivi folosind pachetul scipy.
+			\end{itemize}
+		\end{frame}
+
+		% Unblanaced clases.
+		\begin{frame}
+			\frametitle{Clase dezechilibrate}
+			\begin{itemize}
+				\item Am lucrat doar pe NonVPN.
+				\item Codare: 1$\rightarrow$Netflix, 0$\rightarrow$oricare alt tip de trafic.
+				\item Clasa 0 - dominantă.
+				\item Pentru a reduce dezechilibrul:
+					\begin{itemize}
+						\item Am selectat un număr limitat de fisiere pcap, cu trafic asemănător și diferit: youtube, vimeo, spotify, facebook, scp, sftp.
+						\item Am folosit toate cele 4 pcap-uri pentru traficul de Netflix nonVPN.
+						\item Suplimentar, mi-am create propriul fișier pcap cu trafic de Netflix - 4h, 2159 fluxuri.
+						\item Proporție exemple: aprox. 1.16.
+					\end{itemize}
+			\end{itemize}
+		\end{frame}
+
+		% Subsets, normalization
+		\begin{frame}
+			\frametitle{Împărțirea în subseturi, normalizare.}
+			\center
+			\begin{itemize}
+				\item Datele salvate în .csv.
+				\item Subset de antrenare - 80\%, subset de validare-20\%.	
+				\item Normalizare în intervalul [0, 1].
+			\end{itemize}
+		\end{frame}
+
+		% ML architecture
+		\begin{frame}
+			\frametitle{Arhitectura}
+			\center
+			\begin{itemize}
+				\item Arbori de decizie, scikit-learn (RandomForestClassifier).
+				\item n\_estimator=300. Nr. arbori de decizie.
+				\item class\_weight="balanced\_subsample".
+				\item model.fit().
+				\item Metrici: Acuratețe, Precizie, Recall, F1, Matrice de Confuzie.
+				\item Am realizat 5 experimente, cu diferite subseturi de antrenare și validare.
+			\end{itemize}
+		\end{frame}
+
+		% Results
+		\begin{frame}
+			\center
+			\frametitle{Rezultate}
+			\begin{tabular}{|c|c|c|c|c|}
+				\hline
+				\multicolumn{5}{|c|}{Antrenare} \\
+				\hline
+				Experiment & Acuratețe & Precizie & Recall & F1 \\
+				\hline
+				1 & 0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+				\hline
+				2 & 0.9979 & 0.9943  & 1.0  & 0.9971\\ 
+				\hline
+				3 & 0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+				\hline
+				4 & 0.9979 & 0.9944 & 1.0 & 0.9972\\ 
+				\hline
+				5 & 0.9986 & 0.9963 & 1.0 & 0.9981\\ 
+				\hline
+			\end{tabular}
+			\begin{tabular}{|c|c|c|c|c|}
+				\hline
+				\multicolumn{5}{|c|}{Validare} \\
+				\hline
+				Experiment & Acuratețe & Precizie & Recall & F1 \\
+				\hline
+				1 & 0.9205 & 0.9473 & 0.8244 & 0.8816 \\ 
+				\hline
+				2 & 0.9123 & 0.9823 & 0.7872 & 0.87401 \\ 
+				\hline
+				3 & 0.9424 & 0.9586 & 0.8787 & 0.9169\\ 
+				\hline
+				4 & 0.9479 & 0.952 & 0.9015 & 0.92607\\ 
+				\hline
+				5 & 0.917808 & 0.911504 & 0.8373 & 0.8728\\ 
+				\hline
+			\end{tabular}
+		\end{frame}
+
+		% Results - confusion matrix
+		\begin{frame}
+			\frametitle{Matrici de confuzie - Antrenare.}
+			\begin{tabular}{c c}
+					\includegraphics[scale=0.23]{./images/Exp1_CM_training.png} & \includegraphics[scale=0.23]{./images/Exp2_CM_training.png} \\ 
+					\includegraphics[scale=0.23]{./images/Exp3_CM_training.png} & \includegraphics[scale=0.23]{./images/Exp4_CM_training.png} \\ 
+			\end{tabular}
+		\end{frame}
+
+		% Results - confusion matrix
+		\begin{frame}
+			\frametitle{Matrici de confuzie - Validare.}
+			\begin{tabular}{c c}
+					\includegraphics[scale=0.23]{./images/Exp1_CM_validation.png} & \includegraphics[scale=0.23]{./images/Exp2_CM_validation.png} \\ 
+					\includegraphics[scale=0.23]{./images/Exp3_CM_validation.png} & \includegraphics[scale=0.23]{./images/Exp4_CM_validation.png} \\ 
+			\end{tabular}
+		\end{frame}
+
+		% Results - confusion matrix
+		\begin{frame}
+			\frametitle{Matrici de confuzie Antrenare și validare - Exp 5.}
+			\begin{tabular}{c c}
+					\includegraphics[scale=0.25]{./images/Exp5_CM_training.png} & \includegraphics[scale=0.25]{./images/Exp5_CM_validation.png} \\ 
+			\end{tabular}
+		\end{frame}
+
+		% End
+		\begin{frame}
+			\center
+			Mulțumesc!
 		\end{frame}
 \end{document}
